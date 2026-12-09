@@ -24,6 +24,16 @@ homeward:
   setup: {...}      # setup helper: sort devices, plan Apple Home bridges, KNX from an ETS export
 ```
 
+### Install with HACS, step by step (Deutsch)
+Homeward is not in the official HACS list, so add it once by hand:
+1. Open HACS, tap the three dots at the top right.
+2. Choose "Custom repositories" ("Benutzerdefinierte Repositories").
+3. Repository: `https://github.com/SenMax1505/homeward`
+4. Type: "Integration", then "Add" ("Hinzufügen").
+5. Search for Homeward in the HACS integrations, open it, tap "Download" ("Herunterladen"), restart Home Assistant.
+
+Then put the settings under `homeward:` in your configuration, as shown above. HACS itself is an add-on you install first (`hacs.xyz`); according to the HACS site it is built into Home Assistant from 2026.11 on.
+
 ## Parts
 | Folder | What it does |
 |---|---|
