@@ -10,9 +10,6 @@ Works with any device Home Assistant supports, including devices you add later.
 | Folder | What it does |
 |---|---|
 | `homey-app/` | Homey Pro app, no third-party packages. Talks only to the Home Assistant address you enter. Reads states, writes only a fixed allow-list of actions. 11 device groups, camera snapshots. Passes `homey app validate` at levels debug, publish and verified (replace the placeholder support URLs in `app.json` first). |
-| `homey-app` driver "Heliotherm" | Reads a Heliotherm heat pump directly over Modbus TCP via the RCG X gateway (no Home Assistant needed). Read-only. Registers from the Heliotherm RCG X manual. |
-| `homey-app` driver "Alpitronic" | Reads an Alpitronic Hypercharger directly over Modbus TCP (state, power, voltage, current, session energy, car charge level). Read-only. Registers taken from the open-source OpenEMS driver, not from the manufacturer: verify against the Alpitronic documentation. |
-| `homey-app` driver "Fronius" | Reads a Fronius inverter through the local Solar API (production, grid, house consumption, battery power and charge level, energy). Read-only. Signs follow open projects; the manufacturer document could not be retrieved. |
 | `homeassistant/custom_components/homeward_heating` | Local heating schedules, away mode, open-window setback, manual override until next schedule point. |
 | `homeassistant/custom_components/homeward_energy` | Surplus charging for a wallbox and a DC fast charger (up to 50 kW), nine charge modes (solar only, battery only, grid only, anywhere, eco, tariff, full by time, ...), connection-limit protection, heat pump boost. |
 | `homeassistant/custom_components/homeward_pool` | Pump, heating, lift floor and light. |

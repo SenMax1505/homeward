@@ -11,8 +11,8 @@
     "de": "Homeward"
   },
   "description": {
-    "en": "Shows devices from your own Home Assistant in Homey and controls them. Talks only to the address you enter. No third-party packages.",
-    "de": "Zeigt Geräte aus dem eigenen Home Assistant in Homey an und schaltet sie. Spricht nur mit der eingetragenen Adresse. Keine Fremdpakete."
+    "en": "Your whole home in one place",
+    "de": "Dein ganzes Zuhause an einem Ort"
   },
   "category": [
     "tools"
@@ -52,8 +52,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_light_small.png",
+        "large": "/assets/images/driver_light_large.png",
+        "xlarge": "/assets/images/driver_light_xlarge.png"
       },
       "icon": "/drivers/light/assets/icon.svg",
       "pair": [
@@ -87,8 +88,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_switch_small.png",
+        "large": "/assets/images/driver_switch_large.png",
+        "xlarge": "/assets/images/driver_switch_xlarge.png"
       },
       "icon": "/drivers/switch/assets/icon.svg",
       "pair": [
@@ -123,8 +125,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_cover_small.png",
+        "large": "/assets/images/driver_cover_large.png",
+        "xlarge": "/assets/images/driver_cover_xlarge.png"
       },
       "icon": "/drivers/cover/assets/icon.svg",
       "pair": [
@@ -158,8 +161,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_lock_small.png",
+        "large": "/assets/images/driver_lock_large.png",
+        "xlarge": "/assets/images/driver_lock_xlarge.png"
       },
       "icon": "/drivers/lock/assets/icon.svg",
       "pair": [
@@ -193,8 +197,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_button_small.png",
+        "large": "/assets/images/driver_button_large.png",
+        "xlarge": "/assets/images/driver_button_xlarge.png"
       },
       "icon": "/drivers/button/assets/icon.svg",
       "pair": [
@@ -226,8 +231,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_sensor_small.png",
+        "large": "/assets/images/driver_sensor_large.png",
+        "xlarge": "/assets/images/driver_sensor_xlarge.png"
       },
       "icon": "/drivers/sensor/assets/icon.svg",
       "pair": [
@@ -262,8 +268,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_climate_small.png",
+        "large": "/assets/images/driver_climate_large.png",
+        "xlarge": "/assets/images/driver_climate_xlarge.png"
       },
       "icon": "/drivers/climate/assets/icon.svg",
       "pair": [
@@ -297,8 +304,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_vacuum_small.png",
+        "large": "/assets/images/driver_vacuum_large.png",
+        "xlarge": "/assets/images/driver_vacuum_xlarge.png"
       },
       "icon": "/drivers/vacuum/assets/icon.svg",
       "pair": [
@@ -330,8 +338,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_camera_small.png",
+        "large": "/assets/images/driver_camera_large.png",
+        "xlarge": "/assets/images/driver_camera_xlarge.png"
       },
       "icon": "/drivers/camera/assets/icon.svg",
       "pair": [
@@ -366,283 +375,12 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_alarm_small.png",
+        "large": "/assets/images/driver_alarm_large.png",
+        "xlarge": "/assets/images/driver_alarm_xlarge.png"
       },
       "icon": "/drivers/alarm/assets/icon.svg",
       "pair": [
-        {
-          "id": "list_devices",
-          "template": "list_devices",
-          "navigation": {
-            "next": "add_devices"
-          }
-        },
-        {
-          "id": "add_devices",
-          "template": "add_devices"
-        }
-      ]
-    },
-    {
-      "id": "heliotherm",
-      "name": {
-        "en": "Heliotherm heat pump (Modbus)",
-        "de": "Heliotherm Wärmepumpe (Modbus)"
-      },
-      "class": "heatpump",
-      "capabilities": [
-        "measure_temperature",
-        "measure_temperature.hotwater",
-        "measure_temperature.flow",
-        "measure_temperature.return",
-        "measure_temperature.buffer",
-        "compressor_speed",
-        "cop",
-        "running",
-        "alarm_generic",
-        "heatpump_request",
-        "heat_energy",
-        "meter_power"
-      ],
-      "capabilitiesOptions": {
-        "measure_temperature": {
-          "title": {
-            "en": "Outside temperature",
-            "de": "Außentemperatur"
-          }
-        },
-        "measure_temperature.hotwater": {
-          "title": {
-            "en": "Hot water",
-            "de": "Brauchwasser"
-          }
-        },
-        "measure_temperature.flow": {
-          "title": {
-            "en": "Flow",
-            "de": "Vorlauf"
-          }
-        },
-        "measure_temperature.return": {
-          "title": {
-            "en": "Return",
-            "de": "Rücklauf"
-          }
-        },
-        "measure_temperature.buffer": {
-          "title": {
-            "en": "Buffer tank",
-            "de": "Pufferspeicher"
-          }
-        },
-        "alarm_generic": {
-          "title": {
-            "en": "Fault",
-            "de": "Störung"
-          }
-        },
-        "meter_power": {
-          "title": {
-            "en": "Electric energy heating",
-            "de": "Stromverbrauch Heizbetrieb"
-          }
-        }
-      },
-      "platforms": [
-        "local"
-      ],
-      "connectivity": [
-        "lan"
-      ],
-      "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
-      },
-      "icon": "/drivers/heliotherm/assets/icon.svg",
-      "settings": [
-        {
-          "id": "poll_seconds",
-          "type": "number",
-          "label": {
-            "en": "Poll interval (seconds)",
-            "de": "Abfrage alle (Sekunden)"
-          },
-          "value": 30,
-          "min": 10,
-          "max": 600
-        },
-        {
-          "id": "address_offset",
-          "type": "number",
-          "label": {
-            "en": "Address offset (try 1 if values look wrong)",
-            "de": "Adress-Versatz (bei Unsinnswerten 1 probieren)"
-          },
-          "value": 0,
-          "min": 0,
-          "max": 1
-        }
-      ],
-      "pair": [
-        {
-          "id": "enter_ip"
-        },
-        {
-          "id": "list_devices",
-          "template": "list_devices",
-          "navigation": {
-            "next": "add_devices"
-          }
-        },
-        {
-          "id": "add_devices",
-          "template": "add_devices"
-        }
-      ]
-    },
-    {
-      "id": "alpitronic",
-      "name": {
-        "en": "Alpitronic Hypercharger (Modbus)",
-        "de": "Alpitronic Hypercharger (Modbus)"
-      },
-      "class": "evcharger",
-      "capabilities": [
-        "charger_state",
-        "alarm_generic",
-        "measure_power",
-        "measure_voltage",
-        "measure_current",
-        "meter_power",
-        "ev_soc",
-        "ev_max_power"
-      ],
-      "capabilitiesOptions": {
-        "meter_power": {
-          "title": {
-            "en": "Energy this session",
-            "de": "Energie dieser Ladevorgang"
-          }
-        }
-      },
-      "platforms": [
-        "local"
-      ],
-      "connectivity": [
-        "lan"
-      ],
-      "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
-      },
-      "icon": "/drivers/alpitronic/assets/icon.svg",
-      "settings": [
-        {
-          "id": "poll_seconds",
-          "type": "number",
-          "label": {
-            "en": "Poll interval (seconds)",
-            "de": "Abfrage alle (Sekunden)"
-          },
-          "value": 30,
-          "min": 5,
-          "max": 600
-        }
-      ],
-      "pair": [
-        {
-          "id": "enter_ip"
-        },
-        {
-          "id": "list_devices",
-          "template": "list_devices",
-          "navigation": {
-            "next": "add_devices"
-          }
-        },
-        {
-          "id": "add_devices",
-          "template": "add_devices"
-        }
-      ]
-    },
-    {
-      "id": "fronius",
-      "name": {
-        "en": "Fronius inverter (local Solar API)",
-        "de": "Fronius Wechselrichter (lokale Solar API)"
-      },
-      "class": "solarpanel",
-      "capabilities": [
-        "measure_power",
-        "measure_power.grid",
-        "measure_power.load",
-        "measure_power.battery",
-        "soc",
-        "energy_day",
-        "meter_power"
-      ],
-      "capabilitiesOptions": {
-        "measure_power": {
-          "title": {
-            "en": "Solar production",
-            "de": "Solar-Erzeugung"
-          }
-        },
-        "measure_power.grid": {
-          "title": {
-            "en": "Grid (plus = import)",
-            "de": "Netz (plus = Bezug)"
-          }
-        },
-        "measure_power.load": {
-          "title": {
-            "en": "House consumption",
-            "de": "Hausverbrauch"
-          }
-        },
-        "measure_power.battery": {
-          "title": {
-            "en": "Battery (plus = discharging)",
-            "de": "Batterie (plus = Entladen)"
-          }
-        },
-        "meter_power": {
-          "title": {
-            "en": "Energy total",
-            "de": "Energie gesamt"
-          }
-        }
-      },
-      "platforms": [
-        "local"
-      ],
-      "connectivity": [
-        "lan"
-      ],
-      "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
-      },
-      "icon": "/drivers/fronius/assets/icon.svg",
-      "settings": [
-        {
-          "id": "poll_seconds",
-          "type": "number",
-          "label": {
-            "en": "Poll interval (seconds)",
-            "de": "Abfrage alle (Sekunden)"
-          },
-          "value": 30,
-          "min": 10,
-          "max": 600
-        }
-      ],
-      "pair": [
-        {
-          "id": "enter_ip"
-        },
         {
           "id": "list_devices",
           "template": "list_devices",
@@ -671,8 +409,9 @@
         "lan"
       ],
       "images": {
-        "small": "/assets/images/driver_small.png",
-        "large": "/assets/images/driver_large.png"
+        "small": "/assets/images/driver_choice_small.png",
+        "large": "/assets/images/driver_choice_large.png",
+        "xlarge": "/assets/images/driver_choice_xlarge.png"
       },
       "icon": "/drivers/choice/assets/icon.svg",
       "pair": [
@@ -693,190 +432,6 @@
   "support": "https://github.com/SenMax1505/homeward/issues",
   "source": "https://github.com/SenMax1505/homeward",
   "capabilities": {
-    "compressor_speed": {
-      "type": "number",
-      "title": {
-        "en": "Compressor speed",
-        "de": "Verdichterdrehzahl"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "units": {
-        "en": "%"
-      },
-      "decimals": 1
-    },
-    "cop": {
-      "type": "number",
-      "title": {
-        "en": "COP",
-        "de": "COP"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "decimals": 1
-    },
-    "running": {
-      "type": "boolean",
-      "title": {
-        "en": "Heat pump running",
-        "de": "Wärmepumpe läuft"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "heatpump_request": {
-      "type": "number",
-      "title": {
-        "en": "Request (10 cooling, 20 heating, 30 hot water)",
-        "de": "Anforderung (10 Kühlen, 20 Heizen, 30 Warmwasser)"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "decimals": 0
-    },
-    "heat_energy": {
-      "type": "number",
-      "title": {
-        "en": "Heat energy heating",
-        "de": "Wärmeenergie Heizbetrieb"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "units": {
-        "en": "kWh"
-      },
-      "decimals": 0
-    },
-    "charger_state": {
-      "type": "enum",
-      "title": {
-        "en": "Charger state",
-        "de": "Ladezustand"
-      },
-      "values": [
-        {
-          "id": "available",
-          "title": {
-            "en": "available",
-            "de": "frei"
-          }
-        },
-        {
-          "id": "preparing",
-          "title": {
-            "en": "preparing",
-            "de": "bereit"
-          }
-        },
-        {
-          "id": "charging",
-          "title": {
-            "en": "charging",
-            "de": "lädt"
-          }
-        },
-        {
-          "id": "suspended",
-          "title": {
-            "en": "suspended",
-            "de": "pausiert"
-          }
-        },
-        {
-          "id": "finishing",
-          "title": {
-            "en": "finishing",
-            "de": "beendet"
-          }
-        },
-        {
-          "id": "reserved",
-          "title": {
-            "en": "reserved",
-            "de": "reserviert"
-          }
-        },
-        {
-          "id": "unavailable",
-          "title": {
-            "en": "unavailable",
-            "de": "nicht verfügbar"
-          }
-        },
-        {
-          "id": "faulted",
-          "title": {
-            "en": "faulted",
-            "de": "Fehler"
-          }
-        }
-      ],
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "ev_max_power": {
-      "type": "number",
-      "title": {
-        "en": "Car max power",
-        "de": "Auto maximale Leistung"
-      },
-      "units": {
-        "en": "W"
-      },
-      "decimals": 0,
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "ev_soc": {
-      "type": "number",
-      "title": {
-        "en": "Car charge level",
-        "de": "Ladestand Auto"
-      },
-      "units": {
-        "en": "%"
-      },
-      "decimals": 0,
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "soc": {
-      "type": "number",
-      "title": {
-        "en": "Battery charge level",
-        "de": "Batterie Ladestand"
-      },
-      "units": {
-        "en": "%"
-      },
-      "decimals": 0,
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
-    "energy_day": {
-      "type": "number",
-      "title": {
-        "en": "Energy today",
-        "de": "Energie heute"
-      },
-      "units": {
-        "en": "kWh"
-      },
-      "decimals": 1,
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor"
-    },
     "ha_option": {
       "type": "enum",
       "title": {
