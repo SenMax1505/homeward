@@ -1,0 +1,10 @@
+{
+  "name": "org.homeward.homey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Homey-App: Homeward fuer Homeward (ohne Fremdpakete)",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

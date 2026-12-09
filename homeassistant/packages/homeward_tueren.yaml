@@ -1,0 +1,250 @@
+# Homeward, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen:
+# die echten Namen stehen in Home Assistant unter Einstellungen > Geräte und Dienste > Entitäten.
+# Türen, die es nicht gibt, einfach löschen. Nichts davon ist in einem echten Home Assistant getestet.
+#
+# 1. Jede Tür bekommt ein Schloss ("Template-Schloss"), damit Apple Home sie öffnen kann.
+#    Das Schloss zeigt immer "zu", weil sich die Tür nach dem Impuls selbst wieder sperrt.
+#    Homey öffnet dieselbe Tür über die Taste (Gerätegruppe "Taste" der Homey-App).
+# 2. Klingelt es, bekommen alle Handys eine Mitteilung mit Kamerabild, dem Namen der Tür und
+#    dem Knopf "Tür öffnen" (Home-Assistant-App, offizieller Baustein "mobile_app").
+# Empfänger der Mitteilung unten bei "targets" eintragen (ein Eintrag je Handy).
+
+template:
+  - lock:
+      - name: "Haustür"
+        unique_id: homeward_tuer_haustuer
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.HAUSTUER_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Gartentür"
+        unique_id: homeward_tuer_gartentuer
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.GARTENTUER_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Nebeneingang"
+        unique_id: homeward_tuer_nebeneingang
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.NEBENEINGANG_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Kellertür"
+        unique_id: homeward_tuer_keller
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.KELLER_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Wohnungstür Erdgeschoss"
+        unique_id: homeward_tuer_wohnung_1
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.WOHNUNG_1_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Wohnungstür 1. Stock"
+        unique_id: homeward_tuer_wohnung_2
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.WOHNUNG_2_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Wohnungstür 2. Stock"
+        unique_id: homeward_tuer_wohnung_3
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.WOHNUNG_3_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Garagentor 1"
+        unique_id: homeward_tuer_garagentor_1
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.GARAGENTOR_1_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Garagentor 2"
+        unique_id: homeward_tuer_garagentor_2
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.GARAGENTOR_2_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+      - name: "Einfahrtstor"
+        unique_id: homeward_tuer_einfahrt
+        state: "true"
+        lock:
+          - delay: "00:00:00"
+        unlock:
+          - action: button.press
+            target:
+              entity_id: button.EINFAHRT_UNLOCK     # PLATZHALTER: Öffnen-Taste aus UniFi Access
+
+script:
+  homeward_klingel:
+    alias: "Klingel melden"
+    mode: parallel
+    max: 10
+    fields:
+      tuer:
+        description: "Name der Tür"
+      kamera:
+        description: "Kamera der Tür (camera.xyz)"
+      oeffnen_taste:
+        description: "Öffnen-Taste der Tür (button.xyz)"
+    sequence:
+      - variables:
+          targets:                                  # PLATZHALTER: ein Eintrag je Handy
+            - notify.mobile_app_HANDY_1
+            - notify.mobile_app_HANDY_2
+          open_id: "{{ 'OPEN_' ~ context.id }}"
+          ignore_id: "{{ 'IGNORE_' ~ context.id }}"
+      - repeat:
+          for_each: "{{ targets }}"
+          sequence:
+            - action: "{{ repeat.item }}"
+              data:
+                title: "Klingel: {{ tuer }}"
+                message: "Es klingelt an: {{ tuer }}. Tür öffnen?"
+                data:
+                  entity_id: "{{ kamera }}"                       # iPhone: Livebild in der Mitteilung
+                  image: "/api/camera_proxy/{{ kamera }}"         # Android: Standbild
+                  push:
+                    category: camera
+                  actions:
+                    - action: "{{ open_id }}"
+                      title: "Tür öffnen"
+                    - action: "{{ ignore_id }}"
+                      title: "Ignorieren"
+      - wait_for_trigger:
+          - platform: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ open_id }}"
+        timeout: "00:01:00"
+        continue_on_timeout: false
+      - action: button.press
+        target:
+          entity_id: "{{ oeffnen_taste }}"
+
+automation:
+  - alias: "Klingel Haustür"
+    id: homeward_klingel_haustuer
+    triggers:
+      - trigger: state
+        entity_id: event.HAUSTUER_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Haustür"
+          kamera: camera.HAUSTUER_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.HAUSTUER_UNLOCK
+  - alias: "Klingel Gartentür"
+    id: homeward_klingel_gartentuer
+    triggers:
+      - trigger: state
+        entity_id: event.GARTENTUER_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Gartentür"
+          kamera: camera.GARTENTUER_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.GARTENTUER_UNLOCK
+  - alias: "Klingel Nebeneingang"
+    id: homeward_klingel_nebeneingang
+    triggers:
+      - trigger: state
+        entity_id: event.NEBENEINGANG_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Nebeneingang"
+          kamera: camera.NEBENEINGANG_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.NEBENEINGANG_UNLOCK
+  - alias: "Klingel Kellertür"
+    id: homeward_klingel_keller
+    triggers:
+      - trigger: state
+        entity_id: event.KELLER_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Kellertür"
+          kamera: camera.KELLER_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.KELLER_UNLOCK
+  - alias: "Klingel Wohnungstür Erdgeschoss"
+    id: homeward_klingel_wohnung_1
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_1_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Wohnungstür Erdgeschoss"
+          kamera: camera.WOHNUNG_1_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.WOHNUNG_1_UNLOCK
+  - alias: "Klingel Wohnungstür 1. Stock"
+    id: homeward_klingel_wohnung_2
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_2_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Wohnungstür 1. Stock"
+          kamera: camera.WOHNUNG_2_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.WOHNUNG_2_UNLOCK
+  - alias: "Klingel Wohnungstür 2. Stock"
+    id: homeward_klingel_wohnung_3
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_3_DOORBELL            # PLATZHALTER: "Doorbell"-Ereignis aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.from_state is not none and trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: script.homeward_klingel
+        data:
+          tuer: "Wohnungstür 2. Stock"
+          kamera: camera.WOHNUNG_3_LESER                # PLATZHALTER: Kamera des Lesers aus UniFi Protect
+          oeffnen_taste: button.WOHNUNG_3_UNLOCK

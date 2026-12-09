@@ -1,0 +1,150 @@
+# Homeward. Alles mit GROSSBUCHSTABEN ersetzen. Nicht in einem echten Home Assistant getestet.
+#
+# Heliotherm Wärmepumpe über das Remote Control Gateway X (RCG X), Modbus TCP, nur Lesen.
+# Quelle der Register: Heliotherm "Dokumentation Fachmannebene Remote Control Gateway X" (Stand 31.10.2019),
+# Wärmepumpe ab Software 3.0.37, RCG X ab 1.0.2.3. Modbus im RCG X einschalten (Servicebereich > Grundbed. > Modbus), RCG X neu starten.
+# Die Adressen stehen wie im Handbuch. Zeigen die Werte Unsinn, alle Adressen um 1 verschieben.
+# Hersteller-Hinweis: Das Schreiben per Modbus überschreibt die Eigenregelung; der Einbauer trägt die Verantwortung.
+
+modbus:
+  - name: heliotherm
+    type: tcp
+    host: HELIOTHERM_RCG_IP
+    port: 502
+    timeout: 10
+    sensors:
+      - name: "Heliotherm Außentemperatur"
+        address: 10
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Brauchwasser"
+        address: 11
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Vorlauf"
+        address: 12
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Rücklauf"
+        address: 13
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Pufferspeicher"
+        address: 14
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Energiequelle Eintritt"
+        address: 15
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Energiequelle Austritt"
+        address: 16
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+      - name: "Heliotherm Verdichterdrehzahl"
+        address: 29
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        unit_of_measurement: "%"
+      - name: "Heliotherm COP"
+        address: 30
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+      - name: "Heliotherm Anforderung (0 keine, 10 Kühlen, 20 Heizen, 30 Warmwasser)"
+        address: 41
+        slave: 1
+        input_type: input
+        data_type: int16
+        scale: 1
+        precision: 0
+        scan_interval: 30
+      - name: "Heliotherm Wärme (thermisch, Heizbetrieb)"
+        address: 60
+        slave: 1
+        input_type: input
+        data_type: uint32
+        precision: 0
+        scan_interval: 60
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+      - name: "Heliotherm Strom (elektrisch, Heizbetrieb)"
+        address: 62
+        slave: 1
+        input_type: input
+        data_type: uint32
+        precision: 0
+        scan_interval: 60
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+    binary_sensors:
+      - name: "Heliotherm Wärmepumpe läuft"
+        address: 25
+        slave: 1
+        input_type: input
+        device_class: running
+        scan_interval: 30
+      - name: "Heliotherm Störung"
+        address: 26
+        slave: 1
+        input_type: input
+        device_class: problem
+        scan_interval: 30

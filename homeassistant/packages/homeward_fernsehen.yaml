@@ -1,0 +1,11 @@
+# Homeward Fernsehen, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen.
+# Sender vom Netzwerk-Empfänger (Antenne und Satellit, z. B. SAT>IP) im Browser am Computer,
+# auf Handy und Tablet. Seite: http://<Home Assistant>:8123/homeward_tv/?secret=<tv_secret>
+# Nur für das eigene Haus gedacht. Nicht mit echten Geräten getestet.
+
+homeward_tv:
+  tv_secret: !secret homeward_tv_secret      # mindestens 16 Zeichen
+  playlists:                                 # Senderlisten (M3U) des Empfängers
+    - http://PLATZHALTER_EMPFAENGER/channellist.lua?select=m3u
+  max_streams: 2                             # so viele Sender gleichzeitig (je nach Anzahl Empfangsteile)
+  copy_video: true                           # false, falls das Bild im Browser nicht kommt (dann wird umgerechnet)

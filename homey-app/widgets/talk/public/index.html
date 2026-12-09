@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --pri: #0f4c5c; --pri-dark: #0a3540; --ok: #2e7d32; --err: #b91c1c; --txt: #1c2b33; --mut: #5f6b73; --line: #d5dde0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--txt); }
+    .wrap { padding: 10px; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .door { font-weight: 600; font-size: 15px; color: var(--pri); }
+    .pic { width: 100%; aspect-ratio: 16 / 9; background: #0b1b20; border-radius: 12px; object-fit: cover; display: block; }
+    .row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+           border-radius: 12px; border: 1.5px solid var(--pri); background: #fff; color: var(--pri); font-size: 15px; font-weight: 600;
+           cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn:hover { background: #eef5f7; }
+    .btn:focus-visible { outline: 3px solid #7fb3c2; outline-offset: 2px; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn.talk { background: var(--pri); color: #fff; }
+    .btn.talk.on { background: var(--err); border-color: var(--err); }
+    .icon { width: 40px; min-height: 40px; flex: 0 0 40px; padding: 0; }
+    .msg { margin-top: 8px; font-size: 13px; color: var(--mut); min-height: 18px; }
+    .msg.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <span class="door" id="door">Tür</span>
+      <button class="btn icon" id="next" aria-label="Nächste Tür" title="Nächste Tür">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <img class="pic" id="pic" alt="Kamerabild der Tür">
+    <div class="row">
+      <button class="btn talk" id="talk" aria-label="Gedrückt halten zum Sprechen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+        <span id="talkTxt">Halten zum Sprechen</span>
+      </button>
+      <button class="btn" id="open" aria-label="Tür öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
+        <span>Öffnen</span>
+      </button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+  <script src="pcm.js"></script>
+  <script>
+    function onHomeyReady(Homey) {
+      var $ = function (id) { return document.getElementById(id); };
+      var cfg = null, idx = 0, ctx = null, stream = null, node = null, picTimer = null;
+      function say(t, bad) { $('msg').textContent = t || ''; $('msg').className = bad ? 'msg err' : 'msg'; }
+      function door() { return cfg && cfg.doors[idx]; }
+
+      function showDoor() {
+        var d = door();
+        if (!d) { $('door').textContent = 'Keine Tür eingerichtet'; return; }
+        $('door').textContent = d.name;
+        $('open').disabled = !d.unlock;
+        refreshPic();
+      }
+      function refreshPic() {
+        var d = door(); if (!d) return;
+        Homey.api('GET', '/image?camera=' + encodeURIComponent(d.camera)).then(function (r) { $('pic').src = r.data; }).catch(function () {});
+      }
+
+      // Ton geht über den Homey (funktioniert auch unterwegs): alle 250 ms ein Paket
+      var buf = [], seq = 0, sendTimer = null, talking = false;
+      function flush(stop) {
+        var d = door(); if (!d) return;
+        var total = 0; buf.forEach(function (b) { total += b.length; });
+        var all = new Int16Array(total), o = 0; buf.forEach(function (b) { all.set(b, o); o += b.length; }); buf = [];
+        var body = stop ? { key: d.key, stop: true } : { key: d.key, seq: seq++, data: HomewardPcm.toBase64(all) };
+        if (!stop && !total) return;
+        Homey.api('POST', '/talk', body).catch(function (e) { say(e && e.message ? e.message : 'Sprechen nicht möglich.', true); stopTalk(); });
+      }
+      function startTalk() {
+        var d = door(); if (!d || talking) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Dieses Gerät erlaubt hier kein Mikrofon.', true); return; }
+        talking = true;
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }).then(function (s) {
+          if (!talking) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+          stream = s;
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          var src = ctx.createMediaStreamSource(s);
+          node = ctx.createScriptProcessor(2048, 1, 1);
+          node.onaudioprocess = function (ev) { buf.push(HomewardPcm.toPcm16k(ev.inputBuffer.getChannelData(0), ctx.sampleRate)); };
+          src.connect(node); node.connect(ctx.destination);
+          sendTimer = setInterval(function () { flush(false); }, 250);
+          $('talk').classList.add('on'); $('talkTxt').textContent = 'Spricht ...';
+          if (Homey.hapticFeedback) Homey.hapticFeedback();
+          say('');
+        }).catch(function () { talking = false; say('Mikrofon nicht freigegeben.', true); });
+      }
+      function stopTalk() {
+        if (!talking) return;
+        talking = false;
+        if (sendTimer) { clearInterval(sendTimer); sendTimer = null; }
+        if (node) { node.disconnect(); node = null; }
+        if (ctx) { ctx.close(); ctx = null; }
+        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+        flush(false); flush(true);
+        $('talk').classList.remove('on'); $('talkTxt').textContent = 'Halten zum Sprechen';
+      }
+      var t = $('talk');
+      t.addEventListener('pointerdown', function (e) { e.preventDefault(); startTalk(); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { t.addEventListener(ev, stopTalk); });
+      $('next').addEventListener('click', function () { if (!cfg || !cfg.doors.length) return; idx = (idx + 1) % cfg.doors.length; showDoor(); });
+      $('open').addEventListener('click', function () {
+        var d = door(); if (!d || !d.unlock) return;
+        $('open').disabled = true;
+        Homey.api('POST', '/open', { unlock: d.unlock }).then(function () { say('Tür geöffnet.'); })
+          .catch(function (e) { say(e && e.message ? e.message : 'Öffnen fehlgeschlagen.', true); })
+          .then(function () { $('open').disabled = false; });
+      });
+
+      Homey.api('GET', '/config').then(function (c) {
+        cfg = c;
+        var want = (Homey.getSettings() || {}).door;
+        if (want) { for (var i = 0; i < cfg.doors.length; i++) if (cfg.doors[i].key === want) idx = i; }
+        showDoor();
+        picTimer = setInterval(refreshPic, 2000);
+        Homey.ready();
+      }).catch(function (e) { say(e && e.message ? e.message : 'Keine Verbindung.', true); Homey.ready(); });
+    }
+  </script>
+</body>
+</html>

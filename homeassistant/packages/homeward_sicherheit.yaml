@@ -1,0 +1,81 @@
+# Homeward, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen:
+# die echten Namen stehen in Home Assistant unter Einstellungen > Geräte und Dienste > Entitäten.
+# Türen, die es nicht gibt, einfach löschen. Nichts davon ist in einem echten Home Assistant getestet.
+#
+# 1. Sammelmeldung: Welche Fenster und Türen sind offen? (zählt automatisch alle Melder mit der
+#    Geräteklasse Fenster, Tür, Garagentor; egal ob von Siegenia/Matter, KNX oder der Alarmanlage)
+# 2. Anzeige der Alarmanlage (nur lesen) für Apple Home und Homey.
+# 3. Saugroboter-Wächter: fährt nur, wenn die Alarmanlage nicht "abwesend" ist und kein Fenster offen ist.
+#    Läuft der Roboter trotzdem, schickt Home Assistant ihn zurück zur Station.
+# Hinweis: Fährt der Roboter bei scharfer Anlage, lösen die Bewegungsmelder aus. Dafür beim Errichter
+# "extern scharf" (nur Fenster und Türen überwacht, Innenraum frei) einrichten lassen.
+
+template:
+  - binary_sensor:
+      - name: "Fenster oder Tür offen"
+        unique_id: homeward_fenster_offen
+        state: >
+          {{ states.binary_sensor
+             | selectattr('attributes.device_class', 'defined')
+             | selectattr('attributes.device_class', 'in', ['window', 'door', 'garage_door'])
+             | selectattr('state', 'eq', 'on') | list | count > 0 }}
+        attributes:
+          anzahl: >
+            {{ states.binary_sensor
+               | selectattr('attributes.device_class', 'defined')
+               | selectattr('attributes.device_class', 'in', ['window', 'door', 'garage_door'])
+               | selectattr('state', 'eq', 'on') | list | count }}
+          offene: >
+            {{ states.binary_sensor
+               | selectattr('attributes.device_class', 'defined')
+               | selectattr('attributes.device_class', 'in', ['window', 'door', 'garage_door'])
+               | selectattr('state', 'eq', 'on') | map(attribute='name') | list }}
+
+      - name: "Saugroboter darf fahren"
+        unique_id: homeward_saugroboter_darf_fahren
+        state: >
+          {{ not is_state('alarm_control_panel.ALARMANLAGE', 'armed_away')
+             and is_state('binary_sensor.homeward_fenster_oder_tur_offen', 'off') }}
+
+  # Anzeige der Alarmanlage: spiegelt den Zustand, hat KEINE Schalt-Aktionen
+  - alarm_control_panel:
+      - name: "Alarmanlage Anzeige"
+        unique_id: homeward_alarm_anzeige
+        state: "{{ states('alarm_control_panel.ALARMANLAGE') }}"      # PLATZHALTER: echte Alarmanlage (zum Beispiel aus der MQTT-Brücke)
+
+automation:
+  - alias: "Saugroboter zurück, wenn er nicht fahren darf"
+    id: homeward_saugroboter_wachter
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.homeward_saugroboter_darf_fahren
+        to: "off"
+        for: "00:00:30"
+    conditions:
+      - condition: state
+        entity_id: vacuum.SAUGROBOTER                              # PLATZHALTER
+        state: cleaning
+    actions:
+      - action: vacuum.return_to_base
+        target:
+          entity_id: vacuum.SAUGROBOTER
+      - action: notify.notify
+        data:
+          title: "Saugroboter"
+          message: "Zurück zur Station: Fenster oder Tür offen oder Alarmanlage abwesend."
+
+  - alias: "Warnung: Fenster offen, Alarmanlage scharf"
+    id: homeward_warnung_fenster_offen
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.ALARMANLAGE
+        to: armed_away
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.homeward_fenster_oder_tur_offen
+        state: "on"
+    actions:
+      - action: notify.notify
+        data:
+          title: "Alarmanlage"
+          message: "Scharf, aber offen: {{ state_attr('binary_sensor.homeward_fenster_oder_tur_offen', 'offene') | join(', ') }}"

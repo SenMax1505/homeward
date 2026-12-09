@@ -1,0 +1,54 @@
+# Homeward, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen:
+# die echten Namen stehen in Home Assistant unter Einstellungen > Geräte und Dienste > Entitäten.
+# Türen, die es nicht gibt, einfach löschen. Nichts davon ist in einem echten Home Assistant getestet.
+#
+# Home Assistant spricht mit Apple Home über den eingebauten Baustein "HomeKit Bridge".
+# Einbau: in /config/configuration.yaml muss  homeassistant: / packages: !include_dir_named packages  stehen.
+# Vorher alte HomeKit-Brücken aus der Oberfläche löschen (Home Assistant: Oberfläche und YAML nicht mischen).
+# Eine Brücke darf höchstens 150 Geräte haben. Kameras laufen in eigenen Instanzen (Zubehör-Modus),
+# so empfiehlt es Home Assistant, damit Kamerabilder die Brücke nicht ausbremsen.
+# Pro Kamera gilt: Apple Home zeigt eine Video-Türklingel mit Mitteilung beim Klingeln.
+
+homekit:
+  - name: "Homeward Haus"
+    port: 21063
+    filter:
+      include_domains:
+        - light
+        - switch
+        - cover
+        - lock
+        - climate
+        - sensor
+        - binary_sensor
+        - vacuum
+        - alarm_control_panel      # nur die Anzeige "Alarmanlage Anzeige" (siehe Filter unten)
+        - script                   # Aufzug und Autolift rufen
+      exclude_entities:
+        - script.homeward_klingel
+        - alarm_control_panel.ALARMANLAGE                  # PLATZHALTER: die echte Anlage nie nach Apple Home
+
+  - name: "Klingel Haustür"
+    mode: accessory
+    port: 21064
+    filter:
+      include_entities:
+        - camera.HAUSTUER_LESER
+    entity_config:
+      camera.HAUSTUER_LESER:
+        support_audio: true
+        linked_doorbell_sensor: event.HAUSTUER_DOORBELL
+
+  - name: "Klingel Gartentür"
+    mode: accessory
+    port: 21065
+    filter:
+      include_entities:
+        - camera.GARTENTUER_LESER
+    entity_config:
+      camera.GARTENTUER_LESER:
+        support_audio: true
+        linked_doorbell_sensor: event.GARTENTUER_DOORBELL
+
+# Weitere Türen mit Kamera: Block oben kopieren, Port um 1 erhöhen, Namen ersetzen.
+# Kameras mit Home-Assistant-Baustein (zum Beispiel UniFi Protect) verwenden; reine HomeKit-Kameras sind nicht belegt anbindbar.

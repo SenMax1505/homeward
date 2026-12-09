@@ -1,0 +1,127 @@
+'use strict';
+
+/*
+ * Kleiner, abhängigkeitsfreier Client für die REST-Schnittstelle von Home Assistant.
+ *
+ * Sicherheit:
+ *  - Spricht nur mit der einen Adresse, die in den App-Einstellungen steht.
+ *  - Lesen: nur GET /api/, /api/config, /api/states und das Bild einer Kamera (/api/camera_proxy/camera.xyz).
+ *  - Schreiben: nur die unten gelisteten Aktionen (Whitelist). Alles andere wird
+ *    VOR dem Senden abgelehnt (zum Beispiel keine Alarmanlage scharf/unscharf,
+ *    kein Neustart, keine Skripte).
+ *  - Der Token wird nie geloggt.
+ */
+
+const ALLOWED_GET = new Set(['/api/', '/api/config', '/api/states']);
+
+const ALLOWED_ACTIONS = new Set([
+  'light.turn_on', 'light.turn_off',
+  'switch.turn_on', 'switch.turn_off',
+  'cover.open_cover', 'cover.close_cover', 'cover.stop_cover',
+  'cover.set_cover_position', 'cover.set_cover_tilt_position',
+  'lock.lock', 'lock.unlock',
+  'button.press',
+  'climate.set_temperature',
+  'vacuum.start', 'vacuum.stop', 'vacuum.return_to_base',
+  'scene.turn_on', 'script.turn_on', 'input_button.press',
+  'input_boolean.turn_on', 'input_boolean.turn_off',
+  'fan.turn_on', 'fan.turn_off', 'fan.set_percentage',
+  'valve.open_valve', 'valve.close_valve',
+  'input_select.select_option', 'select.select_option', 'input_number.set_value', 'number.set_value',
+]);
+
+class HaError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'HaError';
+    this.status = status || 0;
+  }
+}
+
+function normalizeUrl(raw) {
+  const text = String(raw || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^\s/]+(:\d+)?$/i.test(text)) {
+    throw new HaError('Adresse ungültig. Beispiel: http://192.168.1.20:8123');
+  }
+  return text;
+}
+
+class HaClient {
+  constructor({ url, token, timeoutMs = 8000, fetchImpl } = {}) {
+    this.url = normalizeUrl(url);
+    this.token = String(token || '').trim();
+    if (!this.token) throw new HaError('Zugriffstoken fehlt.');
+    this.timeoutMs = timeoutMs;
+    this.fetch = fetchImpl || globalThis.fetch;
+    if (typeof this.fetch !== 'function') throw new HaError('Keine fetch-Funktion verfügbar.');
+  }
+
+  async _request(method, path, body, rawLimit) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    let response;
+    try {
+      response = await this.fetch(this.url + path, {
+        method,
+        headers: {
+          Authorization: 'Bearer ' + this.token,
+          'Content-Type': 'application/json',
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new HaError('Home Assistant antwortet nicht (Zeitüberschreitung).');
+      throw new HaError('Home Assistant nicht erreichbar: ' + ((err && err.cause && err.cause.code) || (err && err.message) || 'unbekannt'));
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.status === 401) throw new HaError('Zugriffstoken ungültig.', 401);
+    if (response.status === 403) throw new HaError('Zugriff verweigert.', 403);
+    if (response.status === 503) throw new HaError('Home Assistant fährt gerade herunter oder startet.', 503);
+    if (!response.ok) throw new HaError('Home Assistant meldet Fehler ' + response.status + '.', response.status);
+    if (rawLimit) {
+      const buf = Buffer.from(await response.arrayBuffer());
+      if (buf.length > rawLimit) throw new HaError('Bild zu groß.');
+      return buf;
+    }
+    const text = await response.text();
+    try {
+      return text ? JSON.parse(text) : null;
+    } catch (err) {
+      throw new HaError('Antwort von Home Assistant nicht lesbar.');
+    }
+  }
+
+  async get(path) {
+    if (!ALLOWED_GET.has(path)) throw new HaError('Abfrage nicht erlaubt: ' + path);
+    return this._request('GET', path);
+  }
+
+  /** Prüft Adresse und Token. */
+  async ping() {
+    await this.get('/api/');
+    const config = await this.get('/api/config');
+    return { version: config && config.version ? String(config.version) : '' };
+  }
+
+  async getStates() {
+    const states = await this.get('/api/states');
+    if (!Array.isArray(states)) throw new HaError('Antwort von Home Assistant unerwartet.');
+    return states;
+  }
+
+  /** Aktuelles Bild einer Kamera (nur Einträge camera.xyz, höchstens 10 MB). */
+  async getImage(entityId) {
+    if (!/^camera\.[a-z0-9_]+$/.test(String(entityId))) throw new HaError('Kamera ungültig: ' + entityId);
+    return this._request('GET', '/api/camera_proxy/' + entityId, undefined, 10 * 1024 * 1024);
+  }
+
+  async callAction(domain, action, data) {
+    const key = domain + '.' + action;
+    if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);
+    return this._request('POST', '/api/services/' + domain + '/' + action, data || {});
+  }
+}
+
+module.exports = { HaClient, HaError, ALLOWED_ACTIONS, ALLOWED_GET, normalizeUrl };

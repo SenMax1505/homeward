@@ -1,0 +1,11 @@
+{
+  "domain": "homeward_energy",
+  "name": "Homeward Energie",
+  "version": "1.0.0",
+  "documentation": "https://www.home-assistant.io/integrations/wallbox/",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": [],
+  "iot_class": "calculated",
+  "integration_type": "service"
+}

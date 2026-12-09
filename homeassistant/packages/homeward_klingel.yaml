@@ -1,0 +1,69 @@
+# Homeward Klingel, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen.
+# Mehrere Klingeltaster (einer je Wohnung) neben einer gemeinsamen Tür. Drückt jemand,
+# klingelt es nur in dieser Wohnung:
+#  - Handy: Mitteilung mit Kamerabild und den Knöpfen "Öffnen" und "Nächste Tür"
+#  - HomePods: Durchsage, auf Wunsch mit Bilderkennung ("Eine ältere Frau klingelt ...")
+#  - Licht blinkt kurz, Bildschirm an der Wohnungstür geht an
+#  - Apple Home / Apple TV / HomeView: über die HomeKit Bridge unten (Klingel mit Kamerabild)
+#  - Homey: über die Homeward-App (Sensor binary_sensor.homeward_klingel_<wohnung>)
+# Nicht in einem echten Home Assistant getestet, nur mit den Tests im Ordner "tests".
+
+homeward_doorbell:
+  tts: tts.PLATZHALTER_SPRACHAUSGABE           # z. B. die eingebaute Sprachausgabe
+  cooldown: 10                                 # Sekunden: mehrfaches Drücken nur einmal melden
+  vision:                                      # freiwillig: Bilderkennung über die eingebaute KI-Aufgabe
+    entity: ai_task.PLATZHALTER_KI             # z. B. Ollama auf einem eigenen Rechner im Haus
+    timeout: 8
+  doors:                                       # Reihenfolge = Reihenfolge für "Nächste Tür"
+    - key: haustuer
+      name: Haustür
+      camera: camera.PLATZHALTER_KAMERA_HAUSTUER
+      unlock: button.PLATZHALTER_HAUSTUER_UNLOCK
+    - key: einfahrt
+      name: Einfahrt
+      camera: camera.PLATZHALTER_KAMERA_EINFAHRT
+      unlock: button.PLATZHALTER_TOR_UNLOCK
+  apartments:
+    - key: wohnung_1
+      name: Wohnung 1
+      bell: binary_sensor.PLATZHALTER_KLINGELTASTER_1   # KNX-Klingeltaster
+      door: haustuer
+      notify: [notify.mobile_app_PLATZHALTER_HANDY_1]
+      speakers: [media_player.PLATZHALTER_HOMEPOD_1]
+      lights: [light.PLATZHALTER_FLUR_1]
+      tv:                                  # Fernseher geht beim Klingeln an (Apple TV zeigt das Bild)
+        entity: media_player.PLATZHALTER_SAMSUNG
+        source: Apple TV
+        off_after: 90                      # war er aus: nach 90 s wieder aus
+    - key: wohnung_2
+      name: Wohnung 2
+      notify: [notify.mobile_app_PLATZHALTER_HANDY_2]
+      speakers: [media_player.PLATZHALTER_HOMEPOD_2]
+      bells:                                 # mehrere Eingänge, je eigener Weg für "Nächste Tür"
+        - bell: binary_sensor.PLATZHALTER_KLINGEL_HAUSTUER_2
+          door: haustuer
+          route: [haustuer, wohnungstuer_2]
+        - bell: binary_sensor.PLATZHALTER_KLINGEL_EINFAHRT_2
+          door: einfahrt
+          route: [einfahrt, haustuer, wohnungstuer_2]
+# Türen ohne Kamera (z. B. Wohnungstür nur mit Motorschloss) einfach ohne "camera" eintragen:
+#    - key: wohnungstuer_2
+#      name: Wohnungstür
+#      unlock: lock.PLATZHALTER_WOHNUNGSTUER_2
+
+# Apple Home: je Wohnung eine eigene HomeKit Bridge mit Türkamera als Klingel.
+homekit:
+  - name: Homeward Klingel Wohnung 1
+    port: 21070
+    filter:
+      include_entities: [camera.PLATZHALTER_KAMERA_HAUSTUER]
+    entity_config:
+      camera.PLATZHALTER_KAMERA_HAUSTUER:
+        linked_doorbell_sensor: binary_sensor.homeward_klingel_wohnung_1
+  - name: Homeward Klingel Wohnung 2
+    port: 21071
+    filter:
+      include_entities: [camera.PLATZHALTER_KAMERA_HAUSTUER]
+    entity_config:
+      camera.PLATZHALTER_KAMERA_HAUSTUER:
+        linked_doorbell_sensor: binary_sensor.homeward_klingel_wohnung_2

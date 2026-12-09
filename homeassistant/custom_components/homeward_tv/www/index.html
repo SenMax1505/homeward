@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeward Fernsehen</title>
+<style>
+  :root { --pri:#0f4c5c; --bg:#0b1b20; --card:#132a31; --txt:#e8f0f2; --mut:#8fa6ad; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  .app { display:grid; grid-template-columns: 320px 1fr; height:100vh; }
+  @media (max-width: 800px) { .app { grid-template-columns:1fr; grid-template-rows:auto 1fr; height:auto; } }
+  aside { background:var(--card); display:flex; flex-direction:column; min-height:0; }
+  .search { display:flex; align-items:center; gap:8px; margin:12px; padding:0 12px; border-radius:10px; background:#0e2228; border:1px solid #23444d; }
+  .search svg { width:18px; height:18px; stroke:var(--mut); fill:none; stroke-width:2; flex:none; }
+  .search input { flex:1; padding:11px 0; border:0; background:transparent; color:var(--txt); font-size:15px; outline:none; }
+  .search:focus-within { border-color:#7fb3c2; }
+  ul { list-style:none; margin:0; padding:0 8px 12px; overflow:auto; flex:1; }
+  li button { width:100%; display:flex; gap:12px; align-items:center; padding:10px 12px; border:0; border-radius:10px;
+              background:transparent; color:var(--txt); font-size:15px; text-align:left; cursor:pointer; }
+  li button:hover { background:#1b3a43; }
+  li button:focus-visible { outline:2px solid #7fb3c2; }
+  li button.on { background:var(--pri); }
+  .num { width:36px; color:var(--mut); font-variant-numeric:tabular-nums; }
+  li button.on .num { color:#cfe3e8; }
+  main { display:flex; flex-direction:column; min-height:0; padding:12px; gap:8px; }
+  video { width:100%; flex:1; min-height:240px; background:#000; border-radius:12px; }
+  .now { font-size:18px; font-weight:600; }
+  .msg { color:var(--mut); font-size:14px; min-height:18px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Sender oder Nummer, z. B. 97 oder KiKA" aria-label="Sender suchen">
+    </label>
+    <ul id="list" aria-label="Senderliste"></ul>
+  </aside>
+  <main>
+    <div class="now" id="now">Sender wählen</div>
+    <video id="v" controls autoplay playsinline aria-label="Fernsehbild"></video>
+    <div class="msg" id="msg" role="status"></div>
+  </main>
+</div>
+<script>
+(function () {
+  var secret = new URLSearchParams(location.search).get('secret') || '';
+  var all = [], cur = null, v = document.getElementById('v');
+  var hlsNative = v.canPlayType('application/vnd.apple.mpegurl') !== '';
+  function api(p) { return '/api/homeward_tv/' + p + (p.indexOf('?') < 0 ? '?' : '&') + 'secret=' + encodeURIComponent(secret); }
+  function say(t) { document.getElementById('msg').textContent = t || ''; }
+  function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+  function render(filter) {
+    var ul = document.getElementById('list'); ul.innerHTML = '';
+    var f = norm(filter || '');
+    all.filter(function (c) { return !f || String(c.number) === f || norm(c.name).indexOf(f) >= 0; }).forEach(function (c) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.innerHTML = '<span class="num"></span><span class="nm"></span>';
+      b.querySelector('.num').textContent = c.number; b.querySelector('.nm').textContent = c.name;
+      if (cur && cur.number === c.number) b.className = 'on';
+      b.addEventListener('click', function () { play(c); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function play(c) {
+    cur = c; render(document.getElementById('q').value);
+    document.getElementById('now').textContent = c.number + '  ' + c.name;
+    say('Sender startet ...');
+    v.src = hlsNative ? api('hls/' + c.number + '/index.m3u8') : api('mp4/' + c.number);
+    v.play().catch(function () {});
+    localStorage.setItem('homeward_tv_last', c.number);
+  }
+  v.addEventListener('playing', function () { say(''); });
+  v.addEventListener('error', function () { say('Sender lässt sich nicht abspielen.'); });
+  document.getElementById('q').addEventListener('input', function (e) { render(e.target.value); });
+  document.getElementById('q').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var f = norm(e.target.value);
+    var hit = all.find(function (c) { return String(c.number) === f; }) || all.find(function (c) { return norm(c.name) === f; })
+           || all.find(function (c) { return norm(c.name).indexOf(f) === 0; });
+    if (hit) play(hit);
+  });
+  fetch(api('channels')).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (list) {
+    all = list; render('');
+    var last = Number(localStorage.getItem('homeward_tv_last'));
+    var c = all.find(function (x) { return x.number === last; });
+    if (c) play(c); else say(all.length ? '' : 'Keine Sender gefunden.');
+  }).catch(function () { say('Kein Zugriff. Adresse mit Geheimwort öffnen.'); });
+})();
+</script>
+</body>
+</html>

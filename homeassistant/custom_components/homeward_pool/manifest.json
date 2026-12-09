@@ -1,0 +1,11 @@
+{
+  "domain": "homeward_pool",
+  "name": "Homeward Pool",
+  "version": "1.0.0",
+  "documentation": "https://www.home-assistant.io/integrations/cover/",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": [],
+  "iot_class": "calculated",
+  "integration_type": "service"
+}

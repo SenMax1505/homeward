@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; color: #1c2b33; }
+    h1 { font-size: 18px; margin: 0 0 4px; color: #0f4c5c; }
+    p.hint { margin: 0 0 16px; font-size: 13px; color: #5f6b73; line-height: 1.45; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 1px solid #c9d3d8; border-radius: 8px; background: #fff; }
+    input:focus { outline: 2px solid #0f4c5c; outline-offset: 1px; }
+    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button { padding: 10px 18px; font-size: 15px; border-radius: 8px; border: 1px solid #0f4c5c; cursor: pointer; }
+    button.primary { background: #0f4c5c; color: #fff; }
+    button.secondary { background: #fff; color: #0f4c5c; }
+    button:disabled { opacity: .5; cursor: default; }
+    #msg { margin-top: 16px; padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; line-height: 1.4; }
+    #msg.ok { display: block; background: #e3f4e5; color: #1b5e20; }
+    #msg.err { display: block; background: #fdecea; color: #8a1c1c; }
+    .small { font-size: 12px; color: #5f6b73; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Homeward</h1>
+  <p class="hint">Verbindet Homey mit Ihrem Home Assistant im Haus. Die App spricht nur mit der Adresse, die hier steht. Das Token am besten für einen eigenen Benutzer ohne Administratorrechte erzeugen.</p>
+
+  <label for="url">Adresse von Home Assistant</label>
+  <input id="url" type="url" placeholder="http://192.168.1.20:8123" autocomplete="off">
+
+  <label for="token">Zugriffstoken (langlebig)</label>
+  <input id="token" type="password" placeholder="Token einfügen" autocomplete="off">
+  <div class="small" id="tokenState"></div>
+
+  <h1 style="margin-top:22px">Home Assistant des Hauses (freiwillig)</h1>
+  <p class="hint">Garten, Garage, Treppenhaus, Haustür und Kameras. Wird hier eingetragen, erscheinen diese Geräte zusätzlich, mit „Haus:“ vor dem Namen. Jede Wohnung bekommt dafür einen eigenen Zugriffstoken.</p>
+  <label for="hurl">Adresse des Haus-Home-Assistant</label>
+  <input id="hurl" type="url" placeholder="http://192.168.1.10:8123" autocomplete="off">
+  <label for="htoken">Zugriffstoken für diese Wohnung</label>
+  <input id="htoken" type="password" placeholder="Token einfügen" autocomplete="off">
+  <div class="small" id="htokenState"></div>
+
+  <label for="secret">Sprech-Geheimwort (aus homeward_sprechen.yaml, talk_secret)</label>
+  <input id="secret" type="password" placeholder="Nur nötig für das Widget „Tür: Sprechen“" autocomplete="off">
+  <div class="small" id="secretState"></div>
+
+  <label for="poll">Abfrage alle (Sekunden, 2 bis 60)</label>
+  <input id="poll" type="number" min="2" max="60" step="1" value="5">
+
+  <div class="row">
+    <button class="primary" id="save">Speichern</button>
+    <button class="secondary" id="test">Verbindung testen</button>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <script>
+    function onHomeyReady(Homey) {
+      var $ = function (id) { return document.getElementById(id); };
+      var msg = $('msg');
+      function show(kind, text) { msg.className = kind; msg.textContent = text; }
+
+      Homey.get('ha_url', function (e, v) { if (!e && v) $('url').value = v; });
+      Homey.get('house_url', function (e, v) { if (!e && v) $('hurl').value = v; });
+      Homey.get('house_token', function (e, v) { $('htokenState').textContent = (!e && v) ? 'Ein Token ist gespeichert. Feld leer lassen, um es zu behalten.' : 'Kein Haus-Home-Assistant eingetragen.'; });
+      Homey.get('poll_seconds', function (e, v) { if (!e && v) $('poll').value = v; });
+      Homey.get('talk_secret', function (e, v) { $('secretState').textContent = (!e && v) ? 'Ein Geheimwort ist gespeichert. Feld leer lassen, um es zu behalten.' : 'Noch kein Geheimwort gespeichert.'; });
+      Homey.get('ha_token', function (e, v) { $('tokenState').textContent = (!e && v) ? 'Ein Token ist gespeichert. Feld leer lassen, um es zu behalten.' : 'Noch kein Token gespeichert.'; });
+
+      $('save').addEventListener('click', function () {
+        var url = $('url').value.trim();
+        var token = $('token').value.trim();
+        var poll = parseInt($('poll').value, 10);
+        var hurl = $('hurl').value.trim(), htoken = $('htoken').value.trim();
+        if (hurl && !/^https?:\/\/[^\s\/]+(:\d+)?\/?$/i.test(hurl)) { show('err', 'Adresse des Hauses ungültig. Beispiel: http://192.168.1.10:8123'); return; }
+        Homey.set('house_url', hurl.replace(/\/+$/, ''), function () {});
+        if (htoken) Homey.set('house_token', htoken, function () { $('htoken').value = ''; $('htokenState').textContent = 'Ein Token ist gespeichert. Feld leer lassen, um es zu behalten.'; });
+        var secret = $('secret').value.trim();
+        if (secret && secret.length < 16) { show('err', 'Das Geheimwort muss mindestens 16 Zeichen haben.'); return; }
+        if (secret) Homey.set('talk_secret', secret, function () { $('secret').value = ''; $('secretState').textContent = 'Ein Geheimwort ist gespeichert. Feld leer lassen, um es zu behalten.'; });
+        if (!/^https?:\/\/[^\s\/]+(:\d+)?\/?$/i.test(url)) { show('err', 'Adresse ungültig. Beispiel: http://192.168.1.20:8123'); return; }
+        Homey.set('ha_url', url.replace(/\/+$/, ''), function (e1) {
+          if (e1) { show('err', e1.message || String(e1)); return; }
+          Homey.set('poll_seconds', isFinite(poll) ? Math.min(60, Math.max(2, poll)) : 5, function (e2) {
+            if (e2) { show('err', e2.message || String(e2)); return; }
+            if (!token) { show('ok', 'Gespeichert.'); return; }
+            Homey.set('ha_token', token, function (e3) {
+              if (e3) { show('err', e3.message || String(e3)); return; }
+              $('token').value = '';
+              $('tokenState').textContent = 'Ein Token ist gespeichert. Feld leer lassen, um es zu behalten.';
+              show('ok', 'Gespeichert.');
+            });
+          });
+        });
+      });
+
+      $('test').addEventListener('click', function () {
+        var btn = $('test');
+        btn.disabled = true;
+        show('ok', 'Prüfe ...');
+        Homey.api('POST', '/test', { url: $('url').value.trim(), token: $('token').value.trim() }, function (err, res) {
+          btn.disabled = false;
+          if (err) { show('err', err.message || String(err)); return; }
+          if (res && res.ok) show('ok', 'Verbunden. Home Assistant ' + (res.version || '') + ', ' + res.entities + ' Einträge gefunden.');
+          else show('err', (res && res.message) || 'Verbindung fehlgeschlagen.');
+        });
+      });
+
+      Homey.ready();
+    }
+  </script>
+</body>
+</html>
+

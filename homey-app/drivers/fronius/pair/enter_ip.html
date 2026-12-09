@@ -1,0 +1,21 @@
+<style>
+  .f { margin: 0 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #c9d3d8; border-radius: 8px; }
+  #err { color: #8a1c1c; margin: 10px 0; min-height: 20px; }
+</style>
+<p>Adresse des Fronius-Wechselrichters im Heimnetz. Die Solar API muss im Wechselrichter freigegeben sein.</p>
+<div class="f"><label for="host">Adresse (IP)</label><input id="host" type="text" placeholder="192.168.1.50" autocomplete="off"></div>
+<div id="err" role="status"></div>
+<button class="homey-button-primary-full" id="go">Weiter</button>
+<script>
+  Homey.setTitle('Fronius verbinden');
+  document.getElementById('go').addEventListener('click', function () {
+    var err = document.getElementById('err');
+    err.textContent = 'Prüfe die Verbindung ...';
+    Homey.emit('connect', { host: document.getElementById('host').value }, function (e) {
+      if (e) { err.textContent = e.message || String(e); return; }
+      Homey.nextView();
+    });
+  });
+</script>

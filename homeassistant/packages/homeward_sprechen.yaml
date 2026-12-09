@@ -1,0 +1,29 @@
+# Homeward Sprechen, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen.
+# Gegensprechen mit der Tür:
+#  - Apple Home: je Eintrag eine eigene Video-Türklingel mit Bild, Ton und Taste "Sprechen".
+#    Hinzufügen: Home-App > Gerät hinzufügen > Weitere Optionen. Den Code zeigt Home Assistant als Meldung.
+#  - Homey: Widget "Tür: Sprechen" der Homeward-App (Bild, Taste halten zum Sprechen, Öffnen).
+#    In den Homeward-Einstellungen in Homey dasselbe talk_secret eintragen.
+# Ton zur Tür: offizielle UniFi-Protect-Schnittstelle. API-Schlüssel in UniFi Protect unter
+# Einstellungen > Integrationen erzeugen. Nicht mit echten Geräten getestet.
+
+homeward_intercom:
+  unifi:
+    host: PLATZHALTER_UNIFI_ADRESSE          # z. B. 192.168.1.1
+    api_key: !secret homeward_unifi_api_key  # in secrets.yaml eintragen, nie hier
+  talk_secret: !secret homeward_talk_secret  # mindestens 16 Zeichen, frei gewählt
+  doors:
+    - key: haustuer_wohnung_1                # eine Klingel je Wohnung, gleiche Kamera
+      name: Haustür
+      camera: camera.PLATZHALTER_KAMERA_HAUSTUER
+      protect_camera: PLATZHALTER_NAME_IN_PROTECT   # Kamera mit Lautsprecher an der Tür
+      unlock: button.PLATZHALTER_HAUSTUER_UNLOCK
+      bell: binary_sensor.homeward_klingel_wohnung_1   # aus Homeward Klingel
+      homekit_port: 21080
+    - key: haustuer_wohnung_2
+      name: Haustür
+      camera: camera.PLATZHALTER_KAMERA_HAUSTUER
+      protect_camera: PLATZHALTER_NAME_IN_PROTECT
+      unlock: button.PLATZHALTER_HAUSTUER_UNLOCK
+      bell: binary_sensor.homeward_klingel_wohnung_2
+      homekit_port: 21081

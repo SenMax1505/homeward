@@ -1,0 +1,120 @@
+# Homeward, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen:
+# die echten Namen stehen in Home Assistant unter Einstellungen > Geräte und Dienste > Entitäten.
+# Türen, die es nicht gibt, einfach löschen. Nichts davon ist in einem echten Home Assistant getestet.
+#
+# Aufzug: Öffnet jemand die Wohnungstür auf einer Etage, kommt der Aufzug dorthin.
+# Autolift: Geht ein Garagentor auf, kommt der Autolift auf diese Ebene.
+# "Öffnet" heißt: UniFi Access meldet "access_granted" für die Tür (Zutritt erlaubt).
+# Die Rufe selbst brauchen eine Schnittstelle der Aufzugsfirma (zum Beispiel potentialfreier Kontakt
+# über ein KNX- oder Shelly-Relais). Hersteller und Aufzugsprüfer VORHER fragen, ob Fremdansteuerung
+# erlaubt ist. Die Skripte unten sind in Apple Home und Homey als Taste sichtbar (Gerätegruppe "Taste").
+
+script:
+  aufzug_ruf_ug:
+    alias: "Aufzug rufen: Keller"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUFZUG_RUF_UG          # PLATZHALTER: Relais oder Taste der Aufzugssteuerung
+  aufzug_ruf_eg:
+    alias: "Aufzug rufen: Erdgeschoss"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUFZUG_RUF_EG          # PLATZHALTER: Relais oder Taste der Aufzugssteuerung
+  aufzug_ruf_1og:
+    alias: "Aufzug rufen: 1. Stock"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUFZUG_RUF_1OG          # PLATZHALTER: Relais oder Taste der Aufzugssteuerung
+  aufzug_ruf_2og:
+    alias: "Aufzug rufen: 2. Stock"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUFZUG_RUF_2OG          # PLATZHALTER: Relais oder Taste der Aufzugssteuerung
+  autolift_ruf_unten:
+    alias: "Autolift rufen: untere Ebene"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUTOLIFT_RUF_UNTEN        # PLATZHALTER: Relais oder Taste der Autolift-Steuerung
+  autolift_ruf_oben:
+    alias: "Autolift rufen: obere Ebene"
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.AUTOLIFT_RUF_OBEN        # PLATZHALTER: Relais oder Taste der Autolift-Steuerung
+
+automation:
+  - alias: "Aufzug kommt: Haustür"
+    id: homeward_aufzug_haustuer
+    triggers:
+      - trigger: state
+        entity_id: event.HAUSTUER_ACCESS              # PLATZHALTER: "Access"-Ereignis der Tür aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.aufzug_ruf_eg
+  - alias: "Aufzug kommt: Kellertür"
+    id: homeward_aufzug_keller
+    triggers:
+      - trigger: state
+        entity_id: event.KELLER_ACCESS              # PLATZHALTER: "Access"-Ereignis der Tür aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.aufzug_ruf_ug
+  - alias: "Aufzug kommt: Wohnungstür Erdgeschoss"
+    id: homeward_aufzug_wohnung_1
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_1_ACCESS              # PLATZHALTER: "Access"-Ereignis der Tür aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.aufzug_ruf_eg
+  - alias: "Aufzug kommt: Wohnungstür 1. Stock"
+    id: homeward_aufzug_wohnung_2
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_2_ACCESS              # PLATZHALTER: "Access"-Ereignis der Tür aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.aufzug_ruf_1og
+  - alias: "Aufzug kommt: Wohnungstür 2. Stock"
+    id: homeward_aufzug_wohnung_3
+    triggers:
+      - trigger: state
+        entity_id: event.WOHNUNG_3_ACCESS              # PLATZHALTER: "Access"-Ereignis der Tür aus UniFi Access
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.aufzug_ruf_2og
+  - alias: "Autolift kommt: Garagentor 1"
+    id: homeward_autolift_garagentor_1
+    triggers:
+      - trigger: state
+        entity_id: event.GARAGENTOR_1_ACCESS              # PLATZHALTER: "Access"-Ereignis des Tores
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.autolift_ruf_unten
+  - alias: "Autolift kommt: Garagentor 2"
+    id: homeward_autolift_garagentor_2
+    triggers:
+      - trigger: state
+        entity_id: event.GARAGENTOR_2_ACCESS              # PLATZHALTER: "Access"-Ereignis des Tores
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type == 'access_granted' }}"
+    actions:
+      - action: script.autolift_ruf_oben

@@ -1,0 +1,25 @@
+# Homeward. Alles mit GROSSBUCHSTABEN ersetzen. Nicht in einem echten Home Assistant getestet.
+#
+# Alpitronic Hypercharger, Modbus TCP, Lesen. Anschluss 1 beginnt bei Adresse 100, Anschluss 2 bei 200 usw.
+# Quelle: Registerbelegung aus dem offenen Programm OpenEMS (Treiber für Alpitronic) und den Integrationsanleitungen von gridX und evcc.
+# Vom Hersteller selbst liegt mir keine Registerliste vor: Werte vor dem Einsatz mit dem Alpitronic-Handbuch (hyperdoc) prüfen.
+# Am Lader nötig (laut gridX): Modbus aktivieren, Ladestrategie "Fair share", Netz-Rückfallleistung setzen; die OCPP-Werte
+# ChargingProfileMaxStackLevel, ChargingScheduleMaxPeriods und MaxChargingProfilesInstalled dürfen nicht 0 sein (sonst ignoriert der
+# Lader die Sollwerte). Dafür den Alpitronic-Service fragen. Firmware: mindestens 1.7.3 (HYC 50/150/300) oder 2.1.0 (HYC 200/400).
+# Den Service-Anschluss (XF1) am Lader verwenden.
+
+modbus:
+  - name: hyc
+    type: tcp
+    host: ALPITRONIC_IP
+    port: 502
+    timeout: 10
+    sensors:
+      - {name: "Hypercharger Zustand (0 frei, 3 lädt, 10 Fehler)", address: 100, slave: 1, input_type: input, data_type: uint16, scan_interval: 10}
+      - {name: "Hypercharger Leistung", address: 104, slave: 1, input_type: input, data_type: uint32, unit_of_measurement: "W", device_class: power, state_class: measurement, scan_interval: 10}
+      - {name: "Hypercharger Spannung", address: 101, slave: 1, input_type: input, data_type: uint32, scale: 0.01, precision: 1, unit_of_measurement: "V", device_class: voltage, scan_interval: 10}
+      - {name: "Hypercharger Strom", address: 103, slave: 1, input_type: input, data_type: uint16, scale: 0.01, precision: 1, unit_of_measurement: "A", device_class: current, scan_interval: 10}
+      - {name: "Hypercharger geladene Energie", address: 107, slave: 1, input_type: input, data_type: uint16, scale: 0.01, precision: 2, unit_of_measurement: "kWh", device_class: energy, scan_interval: 30}
+      - {name: "Hypercharger Ladestand Auto", address: 108, slave: 1, input_type: input, data_type: uint16, scale: 0.01, precision: 0, unit_of_measurement: "%", device_class: battery, scan_interval: 30}
+      - {name: "Hypercharger Auto maximale Leistung", address: 110, slave: 1, input_type: input, data_type: uint32, unit_of_measurement: "W", device_class: power, scan_interval: 30}
+      - {name: "Hypercharger Sollwert", address: 100, slave: 1, input_type: holding, data_type: uint32, unit_of_measurement: "W", device_class: power, scan_interval: 10}

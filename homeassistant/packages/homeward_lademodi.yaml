@@ -1,0 +1,236 @@
+# Homeward: Lade-Modi für Wallbox und Schnelllader (Alpitronic). Nicht in einem echten Home Assistant getestet.
+# Apple Home: Auswahl erscheint als Schalter je Modus (HomeKit Bridge), dazu Szenen-Schalter für feste Leistungen.
+# Homey: Auswahl und Leistung erscheinen in der Homeward-App als „Auswahl und Wert“ (Gerätegruppe choice).
+# Modi: aus, gesperrt, fest (Leistung aus „Ladeleistung“), solar, batterie, solar_batterie, netz, max, eco, tarif, bis_uhrzeit
+
+input_select:
+  lademodus_wallbox:
+    name: "Lademodus Wallbox"
+    options: [aus, gesperrt, fest, solar, batterie, solar_batterie, netz, max, eco, tarif, bis_uhrzeit]
+    initial: solar_batterie
+  lademodus_schnelllader:
+    name: "Lademodus Schnelllader"
+    options: [aus, gesperrt, fest, solar, batterie, solar_batterie, netz, max, eco, tarif, bis_uhrzeit]
+    initial: solar_batterie
+
+input_number:
+  ladeleistung_wallbox:
+    name: "Ladeleistung Wallbox (kW)"
+    min: 1
+    max: 22
+    step: 1
+    initial: 3
+    unit_of_measurement: "kW"
+  ladeleistung_schnelllader:
+    name: "Ladeleistung Schnelllader (kW)"
+    min: 1
+    max: 50
+    step: 1
+    initial: 3
+    unit_of_measurement: "kW"
+  lade_zielenergie:
+    name: "Zu ladende Energie (kWh)"
+    min: 0
+    max: 150
+    step: 1
+    unit_of_measurement: "kWh"
+    mode: box
+
+input_datetime:
+  lade_fertig_um:
+    name: "Laden fertig um"
+    has_time: true
+    has_date: false
+
+script:
+  wallbox_aus:
+    alias: "Wallbox: Laden aus"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: aus }
+  wallbox_gesperrt:
+    alias: "Wallbox: Laden nicht zulassen"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: gesperrt }
+  wallbox_fest:
+    alias: "Wallbox: Feste Leistung"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: fest }
+  wallbox_solar:
+    alias: "Wallbox: Nur Solar"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: solar }
+  wallbox_batterie:
+    alias: "Wallbox: Nur Batterie"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: batterie }
+  wallbox_solar_batterie:
+    alias: "Wallbox: Solar und Batterie"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: solar_batterie }
+  wallbox_netz:
+    alias: "Wallbox: Nur Netz"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: netz }
+  wallbox_max:
+    alias: "Wallbox: Egal woher, voll"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: max }
+  wallbox_eco:
+    alias: "Wallbox: Eco, langsam"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: eco }
+  wallbox_tarif:
+    alias: "Wallbox: Nach Strompreis"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: tarif }
+  wallbox_bis_uhrzeit:
+    alias: "Wallbox: Voll bis Uhrzeit"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: bis_uhrzeit }
+  wallbox_fest_3kw:
+    alias: "Wallbox: 3 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_wallbox }
+        data: { value: 3 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: fest }
+  wallbox_fest_7kw:
+    alias: "Wallbox: 7 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_wallbox }
+        data: { value: 7 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: fest }
+  wallbox_fest_11kw:
+    alias: "Wallbox: 11 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_wallbox }
+        data: { value: 11 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_wallbox }
+        data: { option: fest }
+  schnelllader_aus:
+    alias: "Schnelllader: Laden aus"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: aus }
+  schnelllader_gesperrt:
+    alias: "Schnelllader: Laden nicht zulassen"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: gesperrt }
+  schnelllader_fest:
+    alias: "Schnelllader: Feste Leistung"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: fest }
+  schnelllader_solar:
+    alias: "Schnelllader: Nur Solar"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: solar }
+  schnelllader_batterie:
+    alias: "Schnelllader: Nur Batterie"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: batterie }
+  schnelllader_solar_batterie:
+    alias: "Schnelllader: Solar und Batterie"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: solar_batterie }
+  schnelllader_netz:
+    alias: "Schnelllader: Nur Netz"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: netz }
+  schnelllader_max:
+    alias: "Schnelllader: Egal woher, voll"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: max }
+  schnelllader_eco:
+    alias: "Schnelllader: Eco, langsam"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: eco }
+  schnelllader_tarif:
+    alias: "Schnelllader: Nach Strompreis"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: tarif }
+  schnelllader_bis_uhrzeit:
+    alias: "Schnelllader: Voll bis Uhrzeit"
+    sequence:
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: bis_uhrzeit }
+  schnelllader_fest_3kw:
+    alias: "Schnelllader: 3 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_schnelllader }
+        data: { value: 3 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: fest }
+  schnelllader_fest_7kw:
+    alias: "Schnelllader: 7 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_schnelllader }
+        data: { value: 7 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: fest }
+  schnelllader_fest_11kw:
+    alias: "Schnelllader: 11 kW laden"
+    sequence:
+      - action: input_number.set_value
+        target: { entity_id: input_number.ladeleistung_schnelllader }
+        data: { value: 11 }
+      - action: input_select.select_option
+        target: { entity_id: input_select.lademodus_schnelllader }
+        data: { option: fest }
+
+# In homeward_energy.yaml eintragen:
+#   wallbox:      mode_entity: input_select.lademodus_wallbox,      power_entity: input_number.ladeleistung_wallbox
+#   fast_charger: mode_entity: input_select.lademodus_schnelllader, power_entity: input_number.ladeleistung_schnelllader
+#   (dazu wie bisher deadline_entity, target_energy_entity, price_entity ...)

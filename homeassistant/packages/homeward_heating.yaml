@@ -1,0 +1,30 @@
+# Homeward, erzeugt am 06.12.2026. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen:
+# die echten Namen stehen in Home Assistant unter Einstellungen > Geräte und Dienste > Entitäten.
+# Türen, die es nicht gibt, einfach löschen. Nichts davon ist in einem echten Home Assistant getestet.
+#
+# Heizpläne für Thermostate (zum Beispiel tado X über Matter), lokal. Ersetzt die tado-Zeitpläne.
+# Wer das Thermostat von Hand verstellt, behält seinen Wert bis zum nächsten Zeitpunkt des Plans.
+
+homeward_heating:
+  interval: 30                 # Sekunden zwischen den Durchläufen
+  away_temp: 17                # Temperatur bei "abwesend"
+  frost_temp: 5                # Temperatur bei offenem Fenster
+  window_delay: 60             # Sekunden, die das Fenster offen sein muss
+  away:
+    entity: alarm_control_panel.ALARMANLAGE                  # PLATZHALTER
+    states: [armed_away]
+  rooms:
+    - name: Wohnzimmer
+      climate: climate.WOHNZIMMER                            # PLATZHALTER: Thermostat aus Matter
+      windows: [binary_sensor.FENSTER_WOHNZIMMER]            # PLATZHALTER, Liste darf leer sein
+      schedule:
+        - days: [mon, tue, wed, thu, fri]
+          times:
+            - {at: "06:00", temp: 21}
+            - {at: "08:30", temp: 18}
+            - {at: "17:00", temp: 21}
+            - {at: "22:30", temp: 17}
+        - days: [sat, sun]
+          times:
+            - {at: "08:00", temp: 21}
+            - {at: "23:00", temp: 17}

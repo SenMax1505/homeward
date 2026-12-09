@@ -1,0 +1,33 @@
+# Homeward: ein Haus mit mehreren Wohnungen. Beispiel für den Home Assistant des HAUSES.
+# Aufbau: 1 Home Assistant "Haus" (Garten, Garage, Treppenhaus, Tore, Haustür, Kameras, Pool, Energie)
+#         + 1 Home Assistant je Wohnung (nur die eigene Wohnung).
+#
+# Wer darf was:
+#  - Haus-Geräte: alle Wohnungen, in Apple Home und in Homey.
+#  - Wohnungs-Geräte: nur die eigene Wohnung (eigener Home Assistant, eigenes Apple Home, eigener Homey).
+#
+# Apple Home: der Haus-Home-Assistant gibt die gemeinsamen Geräte über je eine eigene HomeKit Bridge
+#   an jedes Apple Home weiter (unten, eine Bridge je Wohnung). Jede Bridge wird nur im Apple Home
+#   dieser Wohnung hinzugefügt.
+# Homey: in der Homeward-App jeder Wohnung unter "Home Assistant des Hauses" Adresse und einen
+#   eigenen Zugriffstoken eintragen (in Home Assistant je Wohnung einen eigenen Benutzer ohne
+#   Administratorrechte anlegen). Wird eine Wohnung verkauft, nur deren Token löschen.
+#
+# Später trennen (z. B. 1. und 2. Stock): Home Assistant des 2. Stocks in ein neues Apple Home und
+#   einen neuen Homey eintragen, hier die Bridge "2. Stock" dem neuen Apple Home hinzufügen. Nichts umbauen.
+
+homekit:
+  - name: Haus für Kellerwohnung
+    port: 21101
+    filter: &haus
+      include_domains: [light, cover, lock, switch, camera, binary_sensor, sensor, valve]
+      exclude_entities: []          # hier Geräte eintragen, die nicht alle sehen sollen
+  - name: Haus für 1. Stock
+    port: 21102
+    filter: *haus
+  - name: Haus für 2. Stock
+    port: 21103
+    filter: *haus
+  - name: Haus für Dachwohnung
+    port: 21104
+    filter: *haus

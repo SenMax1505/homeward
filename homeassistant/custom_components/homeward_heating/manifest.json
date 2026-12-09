@@ -1,0 +1,11 @@
+{
+  "domain": "homeward_heating",
+  "name": "Homeward Heizung",
+  "version": "1.0.0",
+  "documentation": "https://www.home-assistant.io/integrations/climate/",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": [],
+  "iot_class": "calculated",
+  "integration_type": "service"
+}

@@ -1,0 +1,16 @@
+# Homeward BTicino, Beispiel. Alles mit GROSSBUCHSTABEN (PLATZHALTER) ersetzen.
+# BTicino Classe 100X/300X (Innenstation) mit z. B. Sfera New außen. Sprechen drinnen <-> draußen
+# läuft immer lokal über das BTicino-Kabel. Dieser Baustein holt Klingeln, Bild beim Klingeln,
+# Tür öffnen und Treppenlicht über die Netatmo-Cloud nach Home Assistant (und damit Apple Home, Homey).
+# Keine offizielle Schnittstelle für Türsprechanlagen; nicht mit echten Geräten getestet.
+
+homeward_bticino:
+  username: !secret netatmo_benutzer        # Konto der App "Home + Security"
+  password: !secret netatmo_passwort
+  client_id: !secret netatmo_client_id      # Zugangsdaten: siehe Anleitung, nicht mitgeliefert
+  client_secret: !secret netatmo_client_secret
+  home: PLATZHALTER_NAME_DES_ZUHAUSES
+  timezone: Europe/Rome
+
+# In "Homeward Klingel": bell: binary_sensor.homeward_bticino_klingel
+#                       unlock (Tür): homeward_bticino.unlock:PLATZHALTER_NAME_DES_TUERSCHLOSSES
