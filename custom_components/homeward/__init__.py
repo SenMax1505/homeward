@@ -25,12 +25,15 @@ DOMAIN = "homeward"
 SECTIONS: List[str] = ["doorbell", "intercom", "tv", "bticino", "energy", "heating", "pool", "setup"]
 _LOGGER = logging.getLogger(__name__)
 
-try:  # in Home Assistant vorhanden; in den Tests nicht noetig
+try:  # in Home Assistant vorhanden; in den Tests ohne Home Assistant nicht noetig
     import voluptuous as vol
-
-    CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({vol.Optional(k): vol.Any(dict, None) for k in SECTIONS})}, extra=vol.ALLOW_EXTRA)
 except ImportError:  # pragma: no cover
-    CONFIG_SCHEMA = None
+    vol = None
+
+CONFIG_SCHEMA = (
+    vol.Schema({DOMAIN: vol.Schema({vol.Optional(k): vol.Any(dict, None) for k in SECTIONS})}, extra=vol.ALLOW_EXTRA)
+    if vol is not None else None
+)
 
 
 async def setup_sections(hass, conf: Dict[str, Any], load: Callable[[str], Awaitable[Any]]) -> bool:

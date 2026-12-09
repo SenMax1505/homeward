@@ -1,0 +1,24 @@
+# Aktionen von Homeward. Sie liegen unter eigenen Namen (homeward_setup.*, homeward_bticino.*).
+scan:
+  name: Geräte sortieren und Apple-Bridges planen
+  description: Sortiert alle Geräte, plant je Gruppe eine Apple-Bridge, erkennt UniFi und schlägt Klingel-Türen vor (Dienst homeward_setup.scan).
+import_ets:
+  name: KNX-Geräte aus der ETS importieren
+  description: Macht aus dem ETS-Export der Gruppenadressen (CSV) die KNX-Geräte (Dienst homeward_setup.import_ets).
+  fields:
+    path:
+      name: Pfad
+      description: Pfad der CSV-Datei, Standard ist homeward/ets.csv in der Konfiguration.
+      example: /config/homeward/ets.csv
+unlock:
+  name: BTicino-Tür öffnen
+  description: Öffnet ein Türschloss der BTicino-Anlage (Dienst homeward_bticino.unlock).
+  fields:
+    door:
+      name: Tür
+      description: Name oder ID des Türschlosses.
+      required: true
+      example: Haustür
+stair_light:
+  name: BTicino-Treppenlicht
+  description: Schaltet das Treppenlicht der BTicino-Anlage (Dienst homeward_bticino.stair_light).
