@@ -1,0 +1,14 @@
+{
+  "domain": "homeward",
+  "name": "Homeward",
+  "version": "1.0.0",
+  "documentation": "https://github.com/SenMax1505/homeward",
+  "issue_tracker": "https://github.com/SenMax1505/homeward/issues",
+  "codeowners": ["@SenMax1505"],
+  "dependencies": ["http"],
+  "after_dependencies": ["homekit", "knx", "tts"],
+  "requirements": ["HAP-python>=4.9.0"],
+  "iot_class": "calculated",
+  "integration_type": "service",
+  "config_flow": false
+}

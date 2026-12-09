@@ -1,7 +1,7 @@
 import os, sys, tempfile, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "custom_components"))
-from homeward_setup import classify, knx_ets, unifi, scan
-import homeward_setup as hs
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from custom_components.homeward.setup import classify, knx_ets, unifi, scan
+import custom_components.homeward.setup as hs
 
 
 def E(eid, platform="knx", dc="", name="", disabled=False):

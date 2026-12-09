@@ -1,10 +1,10 @@
 """Simulation: Haustür mit 4 Klingeltastern (je Wohnung), Gesichtsleser ohne eigene Klingel."""
 import asyncio, os, sys, unittest
 from datetime import datetime, timedelta
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from custom_components.homeward_doorbell import parse_config, on_bell, on_phone_action, sensor_id
-from custom_components.homeward_doorbell.controller import DoorbellController, Door, Apartment
+from custom_components.homeward.doorbell import parse_config, on_bell, on_phone_action, sensor_id
+from custom_components.homeward.doorbell.controller import DoorbellController, Door, Apartment
 from fake_hass import FakeHass
 
 CONF = {
@@ -144,7 +144,7 @@ class Doorbell(unittest.TestCase):
         self.assertEqual(calls(h, "notify")[-1][2]["title"], "Haustür")
 
     def test_known_person_by_name(self):
-        from custom_components.homeward_doorbell import vision_request, clean_answer
+        from custom_components.homeward.doorbell import vision_request, clean_answer
         known = [{"name": "Frau Muster", "image": "media-source://media_source/local/homeward/muster.jpg"}]
         rt = parse_config(dict(CONF, vision={"entity": "ai_task.mac_mini", "known": known}))
         self.h.responses[("ai_task", "generate_data")] = {"data": "Das ist Frau Muster."}
@@ -160,7 +160,7 @@ class Doorbell(unittest.TestCase):
         self.assertEqual(clean_answer("Ein Paketbote.", ["Frau Muster"]), "Ein Paketbote")
 
     def test_tv_on_when_off_then_off_again(self):
-        from custom_components.homeward_doorbell import tv_show
+        from custom_components.homeward.doorbell import tv_show
         h = self.h
         h.set("media_player.tv", "off")
         async def no_sleep(s): h.set("media_player.tv", "on", {"source": "Apple TV"})
@@ -169,14 +169,14 @@ class Doorbell(unittest.TestCase):
         self.assertEqual([c[1] for c in calls(h, "media_player")], ["turn_on", "select_source", "turn_off"])
 
     def test_tv_running_not_interrupted(self):
-        from custom_components.homeward_doorbell import tv_show
+        from custom_components.homeward.doorbell import tv_show
         h = self.h
         h.set("media_player.tv", "on", {"source": "TV"})
         self.assertEqual(run(tv_show(h, "media_player.tv", {})), "laeuft")
         self.assertEqual(calls(h, "media_player"), [])
 
     def test_tv_stays_on_if_someone_switched(self):
-        from custom_components.homeward_doorbell import tv_show
+        from custom_components.homeward.doorbell import tv_show
         h = self.h
         h.set("media_player.tv", "off")
         async def sw(s): h.set("media_player.tv", "on", {"source": "TV"})

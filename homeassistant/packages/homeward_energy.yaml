@@ -5,63 +5,64 @@
 # Überschuss-Steuerung: Wallbox, Wärmepumpe und Schnelllader (zum Beispiel Alpitronic Hypercharger).
 # Nur die Teile eintragen, die es gibt. Mindestens einer von wallbox, heatpump, fast_charger.
 
-homeward_energy:
-  interval: 10
-  grid_power: sensor.NETZLEISTUNG              # PLATZHALTER: Zähler am Netzanschluss in W oder kW
-  grid_import_positive: true                   # plus = Bezug, minus = Einspeisung
-  battery_soc: sensor.BATTERIE_LADESTAND       # PLATZHALTER
-  battery_power: sensor.BATTERIE_LEISTUNG      # PLATZHALTER
-  battery_charge_positive: true                # plus = Batterie lädt
-  ev_min_soc: 80                               # Wallbox lädt erst, wenn die Batterie so voll ist
-  heatpump_min_soc: 90
+homeward:
+  energy:
+    interval: 10
+    grid_power: sensor.NETZLEISTUNG              # PLATZHALTER: Zähler am Netzanschluss in W oder kW
+    grid_import_positive: true                   # plus = Bezug, minus = Einspeisung
+    battery_soc: sensor.BATTERIE_LADESTAND       # PLATZHALTER
+    battery_power: sensor.BATTERIE_LEISTUNG      # PLATZHALTER
+    battery_charge_positive: true                # plus = Batterie lädt
+    ev_min_soc: 80                               # Wallbox lädt erst, wenn die Batterie so voll ist
+    heatpump_min_soc: 90
 
-  wallbox:
-    power: sensor.WALLBOX_LADELEISTUNG
-    max_current_entity: number.WALLBOX_MAX_LADESTROM
-    pause_switch: switch.WALLBOX_PAUSE
-    car_connected: binary_sensor.WALLBOX_AUTO
-    phases: 3
-    min_current: 6
-    max_current: 16
-    # Lade-Modi auch für die Wallbox (dieselben Helfer wie beim Schnelllader, siehe homeward_lademodi.yaml):
-    # mode_entity: input_select.lademodus
-    # deadline_entity: input_datetime.lade_fertig_um
-    # target_energy_entity: input_number.lade_zielenergie
-    # session_energy_entity: sensor.WALLBOX_GELADENE_ENERGIE
-    # price_entity: sensor.STROMPREIS
-    # max_price: 0.15
-    # battery_max_discharge_w: 8000
-    # grid_import_limit_w: 11000
+    wallbox:
+      power: sensor.WALLBOX_LADELEISTUNG
+      max_current_entity: number.WALLBOX_MAX_LADESTROM
+      pause_switch: switch.WALLBOX_PAUSE
+      car_connected: binary_sensor.WALLBOX_AUTO
+      phases: 3
+      min_current: 6
+      max_current: 16
+      # Lade-Modi auch für die Wallbox (dieselben Helfer wie beim Schnelllader, siehe homeward_lademodi.yaml):
+      # mode_entity: input_select.lademodus
+      # deadline_entity: input_datetime.lade_fertig_um
+      # target_energy_entity: input_number.lade_zielenergie
+      # session_energy_entity: sensor.WALLBOX_GELADENE_ENERGIE
+      # price_entity: sensor.STROMPREIS
+      # max_price: 0.15
+      # battery_max_discharge_w: 8000
+      # grid_import_limit_w: 11000
 
-  heatpump:
-    # Entweder ein Schalter (zum Beispiel SG-Ready-Kontakt):
-    boost_switch: switch.WAERMEPUMPE_UEBERSCHUSS
-    # oder Heliotherm über Modbus (Anforderungsprofil 3: Register 117 und 125). Dann boost_switch löschen:
-    # modbus: {hub: heliotherm, slave: 1, power_w: 2500}
+    heatpump:
+      # Entweder ein Schalter (zum Beispiel SG-Ready-Kontakt):
+      boost_switch: switch.WAERMEPUMPE_UEBERSCHUSS
+      # oder Heliotherm über Modbus (Anforderungsprofil 3: Register 117 und 125). Dann boost_switch löschen:
+      # modbus: {hub: heliotherm, slave: 1, power_w: 2500}
 
-  # Schnelllader bis 50 kW mit Solar und Batterie (Alpitronic, Register siehe homeward_alpitronic.yaml).
-  fast_charger:
-    power: sensor.hypercharger_leistung        # aus homeward_alpitronic.yaml
-    car_connected: binary_sensor.HYC_AUTO      # PLATZHALTER, freiwillig
-    max_w: 50000
-    min_w: 5000
-    battery_floor_soc: 30                      # darunter gibt die Batterie nichts ab
-    battery_max_discharge_w: 20000             # laut Batterie-Datenblatt einsetzen
-    grid_import_limit_w: 50000                 # so viel darf der Lader zusätzlich aus dem Netz ziehen (0 = nur Solar und Batterie)
-    grid_charge_entity: input_boolean.netzladen_erlaubt   # Schalter; aus = kein Netzbezug fürs Laden
-    # Lade-Modi (Helfer und Skripte: homeward_lademodi.yaml). Ohne mode_entity gilt: Solar, Batterie und die Netzgrenze oben.
-    mode_entity: input_select.lademodus
-    deadline_entity: input_datetime.lade_fertig_um
-    target_energy_entity: input_number.lade_zielenergie
-    session_energy_entity: sensor.hypercharger_geladene_energie
-    price_entity: sensor.STROMPREIS            # PLATZHALTER, freiwillig
-    max_price: 0.15                            # Preis je kWh, bis dahin gilt Netzstrom als günstig
-    eco_w: 4000                                # Leistungsgrenze im Eco-Modus
-    main_limit_w: 20000                        # harte Grenze am Hausanschluss in W: steigt der Hausverbrauch darüber, wird der Lader sofort gedrosselt
-    setpoint:
-      type: modbus
-      hub: hyc
-      address: 100                             # Anschluss 1; 32 Bit, höheres Wort zuerst
-      slave: 1
-      scale: 1                                 # Watt je Registerwert
-      words: 2
+    # Schnelllader bis 50 kW mit Solar und Batterie (Alpitronic, Register siehe homeward_alpitronic.yaml).
+    fast_charger:
+      power: sensor.hypercharger_leistung        # aus homeward_alpitronic.yaml
+      car_connected: binary_sensor.HYC_AUTO      # PLATZHALTER, freiwillig
+      max_w: 50000
+      min_w: 5000
+      battery_floor_soc: 30                      # darunter gibt die Batterie nichts ab
+      battery_max_discharge_w: 20000             # laut Batterie-Datenblatt einsetzen
+      grid_import_limit_w: 50000                 # so viel darf der Lader zusätzlich aus dem Netz ziehen (0 = nur Solar und Batterie)
+      grid_charge_entity: input_boolean.netzladen_erlaubt   # Schalter; aus = kein Netzbezug fürs Laden
+      # Lade-Modi (Helfer und Skripte: homeward_lademodi.yaml). Ohne mode_entity gilt: Solar, Batterie und die Netzgrenze oben.
+      mode_entity: input_select.lademodus
+      deadline_entity: input_datetime.lade_fertig_um
+      target_energy_entity: input_number.lade_zielenergie
+      session_energy_entity: sensor.hypercharger_geladene_energie
+      price_entity: sensor.STROMPREIS            # PLATZHALTER, freiwillig
+      max_price: 0.15                            # Preis je kWh, bis dahin gilt Netzstrom als günstig
+      eco_w: 4000                                # Leistungsgrenze im Eco-Modus
+      main_limit_w: 20000                        # harte Grenze am Hausanschluss in W: steigt der Hausverbrauch darüber, wird der Lader sofort gedrosselt
+      setpoint:
+        type: modbus
+        hub: hyc
+        address: 100                             # Anschluss 1; 32 Bit, höheres Wort zuerst
+        slave: 1
+        scale: 1                                 # Watt je Registerwert
+        words: 2

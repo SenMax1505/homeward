@@ -1,9 +1,9 @@
 """Simulation Homeward Sprechen: UniFi-Talkback, Ton vom Handy und vom iPhone zur Tür."""
 import asyncio, math, os, shutil, socket, struct, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from custom_components.homeward_intercom import parse_config, secret_ok, PcmBridge
-from custom_components.homeward_intercom.protect import ProtectClient
-from custom_components.homeward_intercom.talk import (
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from custom_components.homeward.intercom import parse_config, secret_ok, PcmBridge
+from custom_components.homeward.intercom.protect import ProtectClient
+from custom_components.homeward.intercom.talk import (
     parse_session, find_camera_id, output_args, pcm_to_door_cmd, return_sdp, iphone_to_door_cmd,
     door_to_iphone_cmd, pt_to_int, TalkbackSession, HAP_OPUS, HAP_AAC_ELD)
 

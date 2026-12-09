@@ -1,9 +1,9 @@
 import asyncio, os, sys, unittest
 from datetime import datetime, time
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from custom_components.homeward_pool import parse_config, run_tick
-from custom_components.homeward_pool.controller import PoolConfig, PoolController, PoolInputs
+from custom_components.homeward.pool import parse_config, run_tick
+from custom_components.homeward.pool.controller import PoolConfig, PoolController, PoolInputs
 from fake_hass import FakeHass
 
 def d(h, m=0, day=7): return datetime(2026, 12, day, h, m)

@@ -5,10 +5,10 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from custom_components.homeward_energy import parse_config, run_tick  # noqa: E402
-from custom_components.homeward_energy.fastcharge import FastCharger, FastConfig  # noqa: E402
+from custom_components.homeward.energy import parse_config, run_tick  # noqa: E402
+from custom_components.homeward.energy.fastcharge import FastCharger, FastConfig  # noqa: E402
 from fake_hass import FakeHass  # noqa: E402
 
 

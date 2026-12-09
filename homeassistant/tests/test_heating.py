@@ -6,10 +6,10 @@ import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from custom_components.homeward_heating import parse_config, run_tick  # noqa: E402
-from custom_components.homeward_heating.controller import (  # noqa: E402
+from custom_components.homeward.heating import parse_config, run_tick  # noqa: E402
+from custom_components.homeward.heating.controller import (  # noqa: E402
     Block, RoomController, Settings, active_block, build_blocks, parse_time)
 from fake_hass import FakeHass  # noqa: E402
 

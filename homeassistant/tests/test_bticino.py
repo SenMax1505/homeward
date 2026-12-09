@@ -1,9 +1,9 @@
 """Simulation Homeward BTicino: Anmeldung, Zuhause, Klingeln per Push, Tür öffnen, Treppenlicht."""
 import asyncio, json, os, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from custom_components.homeward_bticino import BticinoCloud, handle_push, parse_config, SENSOR
-from custom_components.homeward_bticino.cloud import (CallDedup, Token, parse_push, parse_homes, setstate_body,
+from custom_components.homeward.bticino import BticinoCloud, handle_push, parse_config, SENSOR
+from custom_components.homeward.bticino.cloud import (CallDedup, Token, parse_push, parse_homes, setstate_body,
                                                       token_form, subscribe_message)
 from fake_hass import FakeHass
 

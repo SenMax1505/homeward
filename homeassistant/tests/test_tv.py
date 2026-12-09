@@ -1,8 +1,8 @@
 """Simulation Homeward Fernsehen: Senderliste, Suche, Umwandlung mit echtem ffmpeg."""
 import asyncio, os, shutil, subprocess, sys, tempfile, time, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from custom_components.homeward_tv import parse_config, secret_ok, StreamManager
-from custom_components.homeward_tv.playlist import parse_m3u, find_channel, hls_cmd, mp4_cmd, Channel
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from custom_components.homeward.tv import parse_config, secret_ok, StreamManager
+from custom_components.homeward.tv.playlist import parse_m3u, find_channel, hls_cmd, mp4_cmd, Channel
 
 FFMPEG = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or r"C:\Program Files\MediathekView\bin\ffmpeg.exe"
 M3U = """#EXTM3U

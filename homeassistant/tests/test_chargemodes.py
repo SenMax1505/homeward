@@ -1,11 +1,11 @@
 """Tests für die Lade-Modi (laufen ohne Home Assistant)."""
 import asyncio, os, sys, unittest
 from datetime import datetime, timedelta, timezone
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from custom_components.homeward_energy import parse_config, run_tick
-from custom_components.homeward_energy.chargemodes import ModeConfig, PolicyInputs, decide
-from custom_components.homeward_energy.fastcharge import FastCharger, FastConfig
+from custom_components.homeward.energy import parse_config, run_tick
+from custom_components.homeward.energy.chargemodes import ModeConfig, PolicyInputs, decide
+from custom_components.homeward.energy.fastcharge import FastCharger, FastConfig
 from fake_hass import FakeHass
 
 TZ = timezone.utc
@@ -182,7 +182,7 @@ if __name__ == "__main__":
 
 class Fest(__import__("unittest").TestCase):
     def test_fixed_and_blocked(self):
-        from custom_components.homeward_energy.chargemodes import decide, PolicyInputs, ModeConfig
+        from custom_components.homeward.energy.chargemodes import decide, PolicyInputs, ModeConfig
         from datetime import datetime
         now = datetime(2026, 12, 8, 12)
         p = decide("fest", now, PolicyInputs(fixed_w=3000), ModeConfig())

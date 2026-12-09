@@ -1,22 +1,23 @@
 # Pool: Pumpe, Heizung, Hubboden, Licht. Alles mit GROSSBUCHSTABEN ersetzen. Nicht in einem echten Home Assistant getestet.
-homeward_pool:
-  interval: 30
-  pump: switch.POOLPUMPE                 # Pflicht
-  heating: switch.POOLHEIZUNG            # freiwillig (zum Beispiel Wärmepumpe, SG-Ready)
-  light: light.POOLLICHT                 # freiwillig
-  surplus: sensor.homeward_energy_surplus # Solar-Überschuss aus homeward_energy
-  outside_temp: sensor.AUSSENTEMPERATUR
-  water_temp: sensor.WASSERTEMPERATUR
-  swimming: input_boolean.JEMAND_SCHWIMMT  # freiwillig: solange an, fährt der Boden nicht
-  min_run_hours: 6
-  deadline: "20:00"
-  pump_w: 800
-  heat_w: 3000
-  target_temp: 28
-  frost_temp: 3
-  floor:                                 # Hubboden, freiwillig
-    entity: cover.POOLBODEN
-    close_at: "22:00"
-    open_at: "09:00"
-    closed_position: 100
-    open_position: 0
+homeward:
+  pool:
+    interval: 30
+    pump: switch.POOLPUMPE                 # Pflicht
+    heating: switch.POOLHEIZUNG            # freiwillig (zum Beispiel Wärmepumpe, SG-Ready)
+    light: light.POOLLICHT                 # freiwillig
+    surplus: sensor.homeward_energy_surplus # Solar-Überschuss aus homeward_energy
+    outside_temp: sensor.AUSSENTEMPERATUR
+    water_temp: sensor.WASSERTEMPERATUR
+    swimming: input_boolean.JEMAND_SCHWIMMT  # freiwillig: solange an, fährt der Boden nicht
+    min_run_hours: 6
+    deadline: "20:00"
+    pump_w: 800
+    heat_w: 3000
+    target_temp: 28
+    frost_temp: 3
+    floor:                                 # Hubboden, freiwillig
+      entity: cover.POOLBODEN
+      close_at: "22:00"
+      open_at: "09:00"
+      closed_position: 100
+      open_position: 0

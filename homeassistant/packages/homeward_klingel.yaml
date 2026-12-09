@@ -8,44 +8,45 @@
 #  - Homey: über die Homeward-App (Sensor binary_sensor.homeward_klingel_<wohnung>)
 # Nicht in einem echten Home Assistant getestet, nur mit den Tests im Ordner "tests".
 
-homeward_doorbell:
-  tts: tts.PLATZHALTER_SPRACHAUSGABE           # z. B. die eingebaute Sprachausgabe
-  cooldown: 10                                 # Sekunden: mehrfaches Drücken nur einmal melden
-  vision:                                      # freiwillig: Bilderkennung über die eingebaute KI-Aufgabe
-    entity: ai_task.PLATZHALTER_KI             # z. B. Ollama auf einem eigenen Rechner im Haus
-    timeout: 8
-  doors:                                       # Reihenfolge = Reihenfolge für "Nächste Tür"
-    - key: haustuer
-      name: Haustür
-      camera: camera.PLATZHALTER_KAMERA_HAUSTUER
-      unlock: button.PLATZHALTER_HAUSTUER_UNLOCK
-    - key: einfahrt
-      name: Einfahrt
-      camera: camera.PLATZHALTER_KAMERA_EINFAHRT
-      unlock: button.PLATZHALTER_TOR_UNLOCK
-  apartments:
-    - key: wohnung_1
-      name: Wohnung 1
-      bell: binary_sensor.PLATZHALTER_KLINGELTASTER_1   # KNX-Klingeltaster
-      door: haustuer
-      notify: [notify.mobile_app_PLATZHALTER_HANDY_1]
-      speakers: [media_player.PLATZHALTER_HOMEPOD_1]
-      lights: [light.PLATZHALTER_FLUR_1]
-      tv:                                  # Fernseher geht beim Klingeln an (Apple TV zeigt das Bild)
-        entity: media_player.PLATZHALTER_SAMSUNG
-        source: Apple TV
-        off_after: 90                      # war er aus: nach 90 s wieder aus
-    - key: wohnung_2
-      name: Wohnung 2
-      notify: [notify.mobile_app_PLATZHALTER_HANDY_2]
-      speakers: [media_player.PLATZHALTER_HOMEPOD_2]
-      bells:                                 # mehrere Eingänge, je eigener Weg für "Nächste Tür"
-        - bell: binary_sensor.PLATZHALTER_KLINGEL_HAUSTUER_2
-          door: haustuer
-          route: [haustuer, wohnungstuer_2]
-        - bell: binary_sensor.PLATZHALTER_KLINGEL_EINFAHRT_2
-          door: einfahrt
-          route: [einfahrt, haustuer, wohnungstuer_2]
+homeward:
+  doorbell:
+    tts: tts.PLATZHALTER_SPRACHAUSGABE           # z. B. die eingebaute Sprachausgabe
+    cooldown: 10                                 # Sekunden: mehrfaches Drücken nur einmal melden
+    vision:                                      # freiwillig: Bilderkennung über die eingebaute KI-Aufgabe
+      entity: ai_task.PLATZHALTER_KI             # z. B. Ollama auf einem eigenen Rechner im Haus
+      timeout: 8
+    doors:                                       # Reihenfolge = Reihenfolge für "Nächste Tür"
+      - key: haustuer
+        name: Haustür
+        camera: camera.PLATZHALTER_KAMERA_HAUSTUER
+        unlock: button.PLATZHALTER_HAUSTUER_UNLOCK
+      - key: einfahrt
+        name: Einfahrt
+        camera: camera.PLATZHALTER_KAMERA_EINFAHRT
+        unlock: button.PLATZHALTER_TOR_UNLOCK
+    apartments:
+      - key: wohnung_1
+        name: Wohnung 1
+        bell: binary_sensor.PLATZHALTER_KLINGELTASTER_1   # KNX-Klingeltaster
+        door: haustuer
+        notify: [notify.mobile_app_PLATZHALTER_HANDY_1]
+        speakers: [media_player.PLATZHALTER_HOMEPOD_1]
+        lights: [light.PLATZHALTER_FLUR_1]
+        tv:                                  # Fernseher geht beim Klingeln an (Apple TV zeigt das Bild)
+          entity: media_player.PLATZHALTER_SAMSUNG
+          source: Apple TV
+          off_after: 90                      # war er aus: nach 90 s wieder aus
+      - key: wohnung_2
+        name: Wohnung 2
+        notify: [notify.mobile_app_PLATZHALTER_HANDY_2]
+        speakers: [media_player.PLATZHALTER_HOMEPOD_2]
+        bells:                                 # mehrere Eingänge, je eigener Weg für "Nächste Tür"
+          - bell: binary_sensor.PLATZHALTER_KLINGEL_HAUSTUER_2
+            door: haustuer
+            route: [haustuer, wohnungstuer_2]
+          - bell: binary_sensor.PLATZHALTER_KLINGEL_EINFAHRT_2
+            door: einfahrt
+            route: [einfahrt, haustuer, wohnungstuer_2]
 # Türen ohne Kamera (z. B. Wohnungstür nur mit Motorschloss) einfach ohne "camera" eintragen:
 #    - key: wohnungstuer_2
 #      name: Wohnungstür

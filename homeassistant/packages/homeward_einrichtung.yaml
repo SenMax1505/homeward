@@ -1,7 +1,8 @@
 # Homeward Einrichtung: Geräte erkennen, sortieren, Apple-Bridges anlegen, KNX aus dem ETS-Export.
 # Ablauf siehe "Anleitung Homeward". Nicht in einem echten Home Assistant getestet.
-homeward_setup:
-  limit: 140            # höchstens so viele Geräte je Apple-Bridge (Apple erlaubt 150)
+homeward:
+  setup:
+    limit: 140            # höchstens so viele Geräte je Apple-Bridge (Apple erlaubt 150)
 
 # Nach dem Start in Entwicklerwerkzeuge > Aktionen:
 #   homeward_setup.import_ets   (data: path: /config/homeward/ets.csv)   -> KNX-Geräte aus der ETS

@@ -10,7 +10,7 @@ from datetime import timedelta
 from typing import Any, Dict, Optional
 
 from .controller import Action, PoolConfig, PoolController, PoolInputs
-from ..homeward_heating.controller import parse_time
+from ..heating.controller import parse_time
 
 DOMAIN = "homeward_pool"
 STATUS_ENTITY = "sensor.homeward_pool_status"
