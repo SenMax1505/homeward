@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/homeward-512.png" alt="Homeward" width="140"></p>
+
 # Homeward
 
 Use Home Assistant as the single hub ("channel manager") for your home. Every device talks to Home Assistant;
