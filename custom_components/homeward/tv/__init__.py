@@ -45,6 +45,17 @@ def secret_ok(rt: Dict[str, Any], given: Optional[str]) -> bool:
     return hmac.compare_digest(str(given or ""), rt["secret"])
 
 
+def _fresh_dir(path: str) -> None:
+    """Leeren Ordner anlegen (Dateizugriff: nur außerhalb der Ereignisschleife aufrufen)."""
+    shutil.rmtree(path, ignore_errors=True)
+    os.makedirs(path, exist_ok=True)
+
+
+def _segment_state(folder: str, path: str):
+    """(liegt im Ordner, ist schon da) - ebenfalls nur im Hintergrund aufrufen."""
+    return os.path.dirname(os.path.realpath(path)) == os.path.realpath(folder), os.path.exists(path)
+
+
 class StreamManager:
     """Hält höchstens max_streams Sender gleichzeitig offen; unbenutzte werden nach 60 s beendet."""
 
@@ -54,11 +65,16 @@ class StreamManager:
         self.spawn = spawn or (lambda *cmd: asyncio.create_subprocess_exec(*cmd, stdin=asyncio.subprocess.DEVNULL,
                                                                            stderr=asyncio.subprocess.DEVNULL))
         self.running: Dict[int, Dict[str, Any]] = {}
+        self._lock = asyncio.Lock()   # Start und Ende nie gleichzeitig
 
     def dir_for(self, number: int) -> str:
         return os.path.join(self.base, str(number))
 
     async def ensure(self, ch: Channel, now: Optional[float] = None) -> str:
+        async with self._lock:
+            return await self._ensure(ch, now)
+
+    async def _ensure(self, ch: Channel, now: Optional[float]) -> str:
         now = now if now is not None else time.monotonic()
         cur = self.running.get(ch.number)
         if cur and cur["proc"].returncode is None:
@@ -66,15 +82,18 @@ class StreamManager:
             return self.dir_for(ch.number)
         while len(self.running) >= self.max:
             oldest = min(self.running, key=lambda n: self.running[n]["seen"])
-            await self.stop(oldest)
+            await self._stop(oldest)
         d = self.dir_for(ch.number)
-        shutil.rmtree(d, ignore_errors=True)
-        os.makedirs(d, exist_ok=True)
+        await asyncio.to_thread(_fresh_dir, d)
         proc = await self.spawn(*hls_cmd(self.ffmpeg, ch.url, d, self.copy_video))
         self.running[ch.number] = {"proc": proc, "seen": now}
         return d
 
     async def stop(self, number: int) -> None:
+        async with self._lock:
+            await self._stop(number)
+
+    async def _stop(self, number: int) -> None:
         cur = self.running.pop(number, None)
         if cur and cur["proc"].returncode is None:
             cur["proc"].terminate()
@@ -82,7 +101,7 @@ class StreamManager:
                 await asyncio.wait_for(cur["proc"].wait(), 3)
             except Exception:  # noqa: BLE001
                 cur["proc"].kill()
-        shutil.rmtree(self.dir_for(number), ignore_errors=True)
+        await asyncio.to_thread(shutil.rmtree, self.dir_for(number), True)
 
     async def cleanup(self, now: Optional[float] = None, idle: float = 60) -> None:
         now = now if now is not None else time.monotonic()
@@ -125,7 +144,8 @@ async def async_setup(hass, config) -> bool:
     from datetime import timedelta
 
     session = async_get_clientsession(hass)
-    mgr = StreamManager(get_ffmpeg_manager(hass).binary, rt["max_streams"], rt["copy_video"])
+    base_dir = await hass.async_add_executor_job(tempfile.mkdtemp, None, "homeward_tv_")
+    mgr = StreamManager(get_ffmpeg_manager(hass).binary, rt["max_streams"], rt["copy_video"], base_dir=base_dir)
     state = {"channels": [], "at": 0.0}
 
     async def channels() -> List[Channel]:
@@ -178,13 +198,15 @@ async def async_setup(hass, config) -> bool:
                 return web.Response(status=404)
             d = await mgr.ensure(ch)
             path = os.path.join(d, file)
-            if os.path.dirname(os.path.realpath(path)) != os.path.realpath(d):
+            inside, ready = await hass.async_add_executor_job(_segment_state, d, path)
+            if not inside:
                 return deny()
             for _ in range(40):                     # bis zu 10 s auf das erste Stück warten
-                if os.path.exists(path):
+                if ready:
                     break
                 await asyncio.sleep(0.25)
-            if not os.path.exists(path):
+                inside, ready = await hass.async_add_executor_job(_segment_state, d, path)
+            if not ready:
                 return web.Response(status=503, text="Sender startet noch")
             if file.endswith(".m3u8"):
                 text = await hass.async_add_executor_job(lambda: open(path, encoding="utf-8").read())
