@@ -12,6 +12,7 @@ homeward:
   pool: {...}       # Pool
   setup: {...}      # Einrichtung: Geraete sortieren, Apple-Bridges, KNX aus der ETS
   access: {...}     # Gaeste-Code fuer UniFi Access
+  garden: {...}     # Garten: Giessen und Maehroboter
 
 Nicht mit echten Geraeten getestet.
 """
@@ -23,7 +24,7 @@ import logging
 from typing import Any, Awaitable, Callable, Dict, List
 
 DOMAIN = "homeward"
-SECTIONS: List[str] = ["doorbell", "intercom", "tv", "bticino", "energy", "heating", "pool", "setup", "access"]
+SECTIONS: List[str] = ["doorbell", "intercom", "tv", "bticino", "energy", "heating", "pool", "setup", "access", "garden"]
 _LOGGER = logging.getLogger(__name__)
 
 try:  # in Home Assistant vorhanden; in den Tests ohne Home Assistant nicht noetig

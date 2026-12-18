@@ -1,0 +1,8 @@
+# Homeward Garten (freiwillig). Alle PLATZHALTER ersetzen.
+homeward:
+  garden:
+    rain: [binary_sensor.PLATZHALTER_REGEN]
+    persons: [binary_sensor.PLATZHALTER_GARTEN_PERSON]
+    irrigation: [switch.PLATZHALTER_BEREGNUNG]
+    mowers: [lawn_mower.PLATZHALTER_MAEHROBOTER]
+    wait_minutes: 10
