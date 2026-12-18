@@ -49,6 +49,20 @@ Then put the settings under `homeward:` in your configuration, as shown above. H
 | `custom_components/homeward/setup` | Setup helper: sorts all devices (light, covers, heating, doors, security ...), plans one Apple Home bridge per group (under 150 devices each), creates KNX devices from an ETS group-address export (CSV) by naming rules, detects UniFi and suggests doors for the doorbell. Needs a person for pairing codes, UniFi credentials and the Homey token. |
 | `homeassistant/packages/` | Example YAML: doors, doorbell with camera image and "open door" button, elevator calls, window summary, charge-mode helpers, Modbus examples. Replace everything in CAPITAL LETTERS. |
 
+### New in 1.2.0
+
+Add only the parts you need under `homeward:` (examples in `homeassistant/packages/`):
+
+- `app`: management page "Homeward" in Home Assistant (today, access and persons, plans, systems). Administrators only; it switches nothing by hand.
+- `access`: guest codes and persons for your own UniFi Access doors, filtered access history; `see_all` optionally shows everyone.
+- `heatplans`: combinable heating plans per area.
+- `timers`: run a device for a while, weekly schedules.
+- `sirens`: all sirens on and lights blinking on burglary, fire, carbon monoxide, gas or tamper. An addition to certified alarm and smoke detectors, not a replacement.
+- `share`: labels to choose which devices a Matter bridge exposes to Apple Home, Google Home or SmartThings.
+- `garden`: stops watering and mowers on rain or presence.
+
+These parts have been tested with simulated devices only.
+
 ## Install
 - **Home Assistant:** copy `custom_components/homeward_*` to `/config/custom_components/`, copy the wanted files from `packages/` to `/config/packages/`
   (with `homeassistant: packages: !include_dir_named packages` in `configuration.yaml`), check the configuration, restart.
