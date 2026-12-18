@@ -10,6 +10,15 @@ class App(unittest.TestCase):
                 with open(os.path.join(ROOT, "custom_components", "homeward", "app", "www", name, "index.html"), encoding="utf8") as b:
                     self.assertEqual(a.read(), b.read(), name)
 
+    def test_aktionsbeschreibungen_sind_gueltiges_yaml(self):
+        import re
+        with open(os.path.join(ROOT, "custom_components", "homeward", "services.yaml"), encoding="utf8") as f:
+            for line in f:
+                self.assertNotRegex(line, r"^(off|on|yes|no):")
+                m = re.match(r"\s+(?:name|description): (.*)", line)
+                if m:
+                    self.assertTrue(m.group(1).startswith('"'), line)
+
 
 if __name__ == "__main__":
     unittest.main()

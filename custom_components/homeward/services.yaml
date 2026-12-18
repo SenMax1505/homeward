@@ -1,96 +1,96 @@
 # Aktionen von Homeward. Sie liegen unter eigenen Namen (homeward_setup.*, homeward_bticino.*).
 scan:
-  name: Geräte sortieren und Apple-Bridges planen
-  description: Sortiert alle Geräte, plant je Gruppe eine Apple-Bridge, erkennt UniFi und schlägt Klingel-Türen vor (Dienst homeward_setup.scan).
+  name: "Geräte sortieren und Apple-Bridges planen"
+  description: "Sortiert alle Geräte, plant je Gruppe eine Apple-Bridge, erkennt UniFi und schlägt Klingel-Türen vor (Dienst homeward_setup.scan)."
 import_ets:
-  name: KNX-Geräte aus der ETS importieren
-  description: Macht aus dem ETS-Export der Gruppenadressen (CSV) die KNX-Geräte (Dienst homeward_setup.import_ets).
+  name: "KNX-Geräte aus der ETS importieren"
+  description: "Macht aus dem ETS-Export der Gruppenadressen (CSV) die KNX-Geräte (Dienst homeward_setup.import_ets)."
   fields:
     path:
-      name: Pfad
-      description: Pfad der CSV-Datei, Standard ist homeward/ets.csv in der Konfiguration.
+      name: "Pfad"
+      description: "Pfad der CSV-Datei, Standard ist homeward/ets.csv in der Konfiguration."
       example: /config/homeward/ets.csv
 unlock:
-  name: BTicino-Tür öffnen
-  description: Öffnet ein Türschloss der BTicino-Anlage (Dienst homeward_bticino.unlock).
+  name: "BTicino-Tür öffnen"
+  description: "Öffnet ein Türschloss der BTicino-Anlage (Dienst homeward_bticino.unlock)."
   fields:
     door:
-      name: Tür
-      description: Name oder ID des Türschlosses.
+      name: "Tür"
+      description: "Name oder ID des Türschlosses."
       required: true
       example: Haustür
 stair_light:
-  name: BTicino-Treppenlicht
-  description: Schaltet das Treppenlicht der BTicino-Anlage (Dienst homeward_bticino.stair_light).
+  name: "BTicino-Treppenlicht"
+  description: "Schaltet das Treppenlicht der BTicino-Anlage (Dienst homeward_bticino.stair_light)."
 create_guest:
-  name: Gäste-Code erstellen
-  description: Erstellt einen zeitlich begrenzten Code für ausgewählte Türen (Dienst homeward_access.create_guest).
+  name: "Gäste-Code erstellen"
+  description: "Erstellt einen zeitlich begrenzten Code für ausgewählte Türen (Dienst homeward_access.create_guest)."
 list_guests:
-  name: Gäste anzeigen
-  description: Zeigt die selbst angelegten Gäste (Dienst homeward_access.list_guests).
+  name: "Gäste anzeigen"
+  description: "Zeigt die selbst angelegten Gäste (Dienst homeward_access.list_guests)."
 revoke_guest:
-  name: Gäste-Code löschen
-  description: Löscht einen selbst angelegten Gast (Dienst homeward_access.revoke_guest).
+  name: "Gäste-Code löschen"
+  description: "Löscht einen selbst angelegten Gast (Dienst homeward_access.revoke_guest)."
 create_person:
-  name: Person anlegen
-  description: Homeward Zugänge (Dienst homeward_access.create_person), nur für eigene Personen und Türen.
+  name: "Person anlegen"
+  description: "Homeward Zugänge (Dienst homeward_access.create_person), nur für eigene Personen und Türen."
 list_persons:
-  name: Eigene Personen anzeigen
-  description: Homeward Zugänge (Dienst homeward_access.list_persons), nur für eigene Personen und Türen.
+  name: "Eigene Personen anzeigen"
+  description: "Homeward Zugänge (Dienst homeward_access.list_persons), nur für eigene Personen und Türen."
 set_doors:
-  name: Türen einer Person ändern
-  description: Homeward Zugänge (Dienst homeward_access.set_doors), nur für eigene Personen und Türen.
+  name: "Türen einer Person ändern"
+  description: "Homeward Zugänge (Dienst homeward_access.set_doors), nur für eigene Personen und Türen."
 set_pin:
-  name: PIN-Code vergeben
-  description: Homeward Zugänge (Dienst homeward_access.set_pin), nur für eigene Personen und Türen.
+  name: "PIN-Code vergeben"
+  description: "Homeward Zugänge (Dienst homeward_access.set_pin), nur für eigene Personen und Türen."
 start_card:
-  name: NFC-Karte: Leser starten
-  description: Homeward Zugänge (Dienst homeward_access.start_card), nur für eigene Personen und Türen.
+  name: "NFC-Karte: Leser starten"
+  description: "Homeward Zugänge (Dienst homeward_access.start_card), nur für eigene Personen und Türen."
 finish_card:
-  name: NFC-Karte zuweisen
-  description: Homeward Zugänge (Dienst homeward_access.finish_card), nur für eigene Personen und Türen.
+  name: "NFC-Karte zuweisen"
+  description: "Homeward Zugänge (Dienst homeward_access.finish_card), nur für eigene Personen und Türen."
 remove_person:
-  name: Person sperren
-  description: Homeward Zugänge (Dienst homeward_access.remove_person), nur für eigene Personen und Türen.
+  name: "Person sperren"
+  description: "Homeward Zugänge (Dienst homeward_access.remove_person), nur für eigene Personen und Türen."
 history:
-  name: Zutrittsverlauf
-  description: Homeward Zugänge (Dienst homeward_access.history), nur für eigene Personen und Türen.
+  name: "Zutrittsverlauf"
+  description: "Homeward Zugänge (Dienst homeward_access.history), nur für eigene Personen und Türen."
 invite_phone:
-  name: Handy als Schlüssel einladen
-  description: Schickt einer eigenen Person die Einladung in die UniFi-Identity-App (homeward_access.invite_phone).
+  name: "Handy als Schlüssel einladen"
+  description: "Schickt einer eigenen Person die Einladung in die UniFi-Identity-App (homeward_access.invite_phone)."
 select:
-  name: Heizplan eines Bereichs wählen
-  description: homeward_heatplans.select (area, plan; aus = nicht steuern).
+  name: "Heizplan eines Bereichs wählen"
+  description: "homeward_heatplans.select (area, plan; aus = nicht steuern)."
 combine:
-  name: Heizplan-Kombination wählen
-  description: homeward_heatplans.combine (name).
+  name: "Heizplan-Kombination wählen"
+  description: "homeward_heatplans.combine (name)."
 get:
-  name: Heizpläne lesen
-  description: homeward_heatplans.get
+  name: "Heizpläne lesen"
+  description: "homeward_heatplans.get"
 set_room:
-  name: Zeiten eines Zimmers ändern
-  description: homeward_heatplans.set_room
+  name: "Zeiten eines Zimmers ändern"
+  description: "homeward_heatplans.set_room"
 new_plan:
-  name: Neuen Heizplan anlegen
-  description: homeward_heatplans.new_plan
+  name: "Neuen Heizplan anlegen"
+  description: "homeward_heatplans.new_plan"
 delete_plan:
-  name: Heizplan löschen
-  description: homeward_heatplans.delete_plan
+  name: "Heizplan löschen"
+  description: "homeward_heatplans.delete_plan"
 on_for:
-  name: Für eine Dauer einschalten
-  description: homeward_timers.on_for
-off:
-  name: Zeitschaltuhr ausschalten
-  description: homeward_timers.off
+  name: "Für eine Dauer einschalten"
+  description: "homeward_timers.on_for"
+"off":
+  name: "Zeitschaltuhr ausschalten"
+  description: "homeward_timers.off"
 save_plan:
-  name: Zeitplan speichern
-  description: homeward_timers.save_plan
+  name: "Zeitplan speichern"
+  description: "homeward_timers.save_plan"
 silence:
-  name: Haus-Alarm stummschalten
-  description: homeward_sirens.silence
+  name: "Haus-Alarm stummschalten"
+  description: "homeward_sirens.silence"
 test:
-  name: Haus-Alarm Probe
-  description: homeward_sirens.test
+  name: "Haus-Alarm Probe"
+  description: "homeward_sirens.test"
 set:
-  name: Gerät an Systeme weitergeben
-  description: homeward_share.set (entity, systems)
+  name: "Gerät an Systeme weitergeben"
+  description: "homeward_share.set (entity, systems)"
