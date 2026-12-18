@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--line:var(--homey-line-color,#8884);--accent:#0f4c5c;--on:#e36414}
+  body{margin:0;font-size:14px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+  button:hover{border-color:var(--accent)} button:focus-visible{outline:2px solid var(--on);outline-offset:1px}
+  button:active{transform:translateY(1px)} button:disabled{opacity:.45;cursor:default}
+  button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.icon{padding:6px;width:32px;justify-content:center}
+  svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  input[type=number]{width:70px}
+  .room{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+  .room h4{margin:0 0 6px;font-size:14px}
+  .day{opacity:.65;font-size:12px;margin:4px 0}
+  #msg{color:var(--homey-color-red,#c62828);font-size:13px}
+</style>
+</head>
+<body class="homey-widget">
+<svg style="display:none">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></symbol>
+</svg>
+<div class="row"><input id="search" placeholder="Gerät suchen" aria-label="Gerät suchen"></div>
+<div id="list"></div>
+<p id="msg" role="status"></p>
+<script>
+  function onHomeyReady(Homey) {
+    let data = { devices: [] };
+    const SYSTEMS = [['apple', 'Apple'], ['google', 'Google'], ['smartthings', 'SmartThings']];
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+    const button = (label, fn, opts = {}) => {
+      const b = el('button', (opts.sel ? 'sel ' : '') + (opts.icon && !label ? 'icon' : ''));
+      b.type = 'button';
+      if (opts.icon) b.append(icon(opts.icon));
+      if (label) b.append(el('span', '', label));
+      if (opts.title) { b.title = opts.title; b.setAttribute('aria-label', opts.title); }
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const WORDS = { kueche: 'Küche', buero: 'Büro', gaenge: 'Gänge', gemuetlich: 'Gemütlich', kuehl: 'Kühl', kuehler: 'Kühler' };
+
+    async function toggle(d, key) {
+      const systems = d.systems.includes(key) ? d.systems.filter((s) => s !== key) : [...d.systems, key];
+      $('msg').textContent = '';
+      try { data = await Homey.api('POST', '/change', { entity: d.entity, systems }); render(); }
+      catch (err) { $('msg').textContent = err.message || String(err); }
+    }
+
+    function render() {
+      const q = $('search').value.toLowerCase();
+      $('list').replaceChildren(...data.devices.filter((d) => d.name.toLowerCase().includes(q)).slice(0, 40).map((d) => {
+        const box = el('div', 'room');
+        const row = el('div', 'row');
+        row.append(...SYSTEMS.map(([key, label]) => {
+          const on = d.systems.includes(key);
+          const b = button(label, () => toggle(d, key), { sel: on, icon: on ? 'check' : 'plus', title: d.name + ' in ' + label + (on ? ' entfernen' : ' zeigen') });
+          b.setAttribute('aria-pressed', String(on));
+          return b;
+        }));
+        box.append(el('h4', '', d.name), row);
+        return box;
+      }));
+      Homey.setHeight(document.body.scrollHeight);
+    }
+
+    $('search').addEventListener('input', render);
+    (async () => {
+      try { data = await Homey.api('GET', '/list', {}); render(); } catch (err) { $('msg').textContent = err.message || String(err); }
+      Homey.ready();
+    })();
+  }
+</script>
+</body>
+</html>

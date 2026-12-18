@@ -1,0 +1,3 @@
+# Homeward Verwaltungs-App: eigener Menuepunkt in Home Assistant (nur fuer Administratoren).
+homeward:
+  app: {}

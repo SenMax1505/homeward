@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+  li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--homey-line-color,#8884);font-size:14px}
+  .who{font-weight:600}.sub{opacity:.65;font-size:12px}.no .who{color:var(--homey-color-red,#c62828)}
+</style>
+</head>
+<body class="homey-widget">
+<ul id="list"></ul>
+<p id="msg" class="sub"></p>
+<script>
+  function onHomeyReady(Homey) {
+    const list = document.getElementById('list');
+    const msg = document.getElementById('msg');
+    const line = (cls, text) => { const el = document.createElement('div'); el.className = cls; el.textContent = text; return el; };
+    async function load() {
+      try {
+        const rows = await Homey.api('GET', '/history', {});
+        list.textContent = '';
+        msg.textContent = rows.length ? '' : 'Noch keine Zutritte.';
+        for (const r of rows) {
+          const li = document.createElement('li');
+          if (!r.ok) li.className = 'no';
+          const left = document.createElement('div');
+          left.append(line('who', r.who), line('sub', r.door + (r.ok ? '' : ' (abgewiesen)')));
+          li.append(left, line('sub', new Date(r.time).toLocaleString()));
+          list.append(li);
+        }
+      } catch (err) {
+        msg.textContent = err.message || String(err);
+      }
+    }
+    load();
+    setInterval(load, 60000);
+    Homey.ready();
+  }
+</script>
+</body>
+</html>

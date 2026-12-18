@@ -79,6 +79,9 @@ async def async_setup(hass, config) -> bool:
     async def list_guests(call):
         return {"guests": await guarded(guests.list())}
 
+    async def list_doors(call):
+        return {"doors": rt["doors"]}
+
     async def revoke_guest(call):
         await guarded(guests.revoke(call.data.get("id")))
 
@@ -121,4 +124,5 @@ async def async_setup(hass, config) -> bool:
     hass.services.async_register(DOMAIN, "create_guest", create_guest, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "list_guests", list_guests, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "revoke_guest", revoke_guest)
+    hass.services.async_register(DOMAIN, "list_doors", list_doors, supports_response=SupportsResponse.ONLY)
     return True

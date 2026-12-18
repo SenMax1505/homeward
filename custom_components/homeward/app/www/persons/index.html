@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><style>
+  button{font:inherit;color:inherit;background:#fff;border:1px solid #d3d9df;border-radius:999px;padding:7px 14px;cursor:pointer}
+  button:hover{border-color:#0f4c5c}button:focus-visible{outline:2px solid #e36414}button.sel{background:#0f4c5c;border-color:#0f4c5c;color:#fff}
+  button.danger{border-color:#c62828;color:#c62828}
+  input{font:inherit;border:1px solid #d3d9df;border-radius:8px;padding:6px 10px}input[type=number]{width:70px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.card{border-top:1px solid #d3d9df;padding-top:10px;margin-top:12px}
+  h3{margin:0 0 8px;font-size:15px}#note{background:#fff3cd;border-radius:10px;padding:10px;display:none}#msg{color:#c62828}
+</style></head><body>
+<p id="note" role="status"></p>
+<h3>Personen</h3><div id="persons"></div>
+<div class="card"><h3>Gast-Codes</h3><div id="guests"></div></div>
+<div class="card"><h3>Neu anlegen</h3>
+  <div class="row"><input id="first" placeholder="Vorname" aria-label="Vorname"><input id="last" placeholder="Nachname" aria-label="Nachname"></div>
+  <div class="row" id="doors"></div>
+  <div class="row"><button type="button" id="person">Person anlegen</button><button type="button" id="guest">Gast-Code für</button><input id="hours" type="number" min="1" value="6" aria-label="Stunden"><span>Stunden</span></div>
+</div>
+<p id="msg" role="alert"></p>
+<script>
+  function onHomeyReady(Homey) {
+    let data = { persons: [], guests: [], doors: [] };
+    const doors = new Set();
+    let ask = null;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+    const button = (label, fn, cls) => { const b = el('button', label, cls); b.type = 'button'; b.onclick = fn; return b; };
+    function note(text) { $('note').textContent = text; $('note').style.display = text ? 'block' : 'none'; }
+    async function change(service, payload) {
+      $('msg').textContent = '';
+      try { data = await Homey.api('POST', '/change', { service, data: payload }); render(); return data.result || {}; }
+      catch (err) { $('msg').textContent = err.message || String(err); return null; }
+    }
+    /* Entfernen braucht einen zweiten Klick. */
+    const remove = (key, label, fn) => button(ask === key ? 'Wirklich ' + label.toLowerCase() + '?' : label, () => { if (ask === key) { ask = null; fn(); } else { ask = key; render(); } }, 'danger');
+    function render() {
+      $('persons').replaceChildren(...(data.persons.length ? data.persons.map((p) => {
+        const row = el('div', undefined, 'row');
+        row.append(el('b', p.name), button('Neue PIN', async () => { const r = await change('set_pin', { id: p.id }); if (r && r.pin) note('PIN für ' + p.name + ': ' + r.pin + ' (jetzt notieren)'); }),
+          remove('p' + p.id, 'Entfernen', () => change('remove_person', { id: p.id })));
+        return row;
+      }) : [el('p', 'Noch keine Personen.')]));
+      $('guests').replaceChildren(...(data.guests.length ? data.guests.map((g) => {
+        const row = el('div', undefined, 'row');
+        row.append(el('b', g.name), el('span', g.end ? 'bis ' + new Date(g.end * 1000).toLocaleString('de') : ''), remove('g' + g.id, 'Sperren', () => change('revoke_guest', { id: g.id })));
+        return row;
+      }) : [el('p', 'Kein Gast-Code aktiv.')]));
+      $('doors').replaceChildren(el('span', 'Türen:'), ...data.doors.map((d) => { const b = button(d, () => { if (doors.has(d)) doors.delete(d); else doors.add(d); render(); }, doors.has(d) ? 'sel' : ''); b.setAttribute('aria-pressed', String(doors.has(d))); return b; }));
+    }
+    $('person').onclick = async () => {
+      if (await change('create_person', { first_name: $('first').value, last_name: $('last').value, doors: [...doors] })) { $('first').value = ''; $('last').value = ''; }
+    };
+    $('guest').onclick = async () => {
+      const r = await change('create_guest', { name: $('first').value, doors: [...doors], hours: Number($('hours').value) });
+      if (r) { note('Code für ' + $('first').value + ': ' + (r.pin || r.code) + ' (jetzt notieren)'); $('first').value = ''; }
+    };
+    (async () => { try { data = await Homey.api('GET', '/list', {}); render(); } catch (err) { $('msg').textContent = err.message || String(err); } Homey.ready(); })();
+  }
+</script></body></html>

@@ -17,6 +17,7 @@ homeward:
   timers: {...}     # Zeitschaltuhr
   sirens: {...}     # Haus-Alarm
   share: {}         # Systeme
+  app: {}           # Verwaltungs-App in Home Assistant
 
 Nicht mit echten Geraeten getestet.
 """
@@ -28,7 +29,7 @@ import logging
 from typing import Any, Awaitable, Callable, Dict, List
 
 DOMAIN = "homeward"
-SECTIONS: List[str] = ["doorbell", "intercom", "tv", "bticino", "energy", "heating", "pool", "setup", "access", "garden", "heatplans", "timers", "sirens", "share"]
+SECTIONS: List[str] = ["doorbell", "intercom", "tv", "bticino", "energy", "heating", "pool", "setup", "access", "garden", "heatplans", "timers", "sirens", "share", "app"]
 _LOGGER = logging.getLogger(__name__)
 
 try:  # in Home Assistant vorhanden; in den Tests ohne Home Assistant nicht noetig

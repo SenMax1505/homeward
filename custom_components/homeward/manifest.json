@@ -14,7 +14,9 @@
   ],
   "config_flow": false,
   "dependencies": [
-    "http"
+    "frontend",
+    "http",
+    "panel_custom"
   ],
   "documentation": "https://github.com/SenMax1505/homeward",
   "integration_type": "service",
