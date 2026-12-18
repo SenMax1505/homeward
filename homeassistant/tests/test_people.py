@@ -47,6 +47,27 @@ class PeopleTests(unittest.TestCase):
         self.assertNotIn("Geheimer Name", str(rows))
         self.assertNotIn("Fremd", str(rows))
 
+    def test_abgleich_zeigt_alle_aber_aendert_nur_eigene(self):
+        p, calls = fake()
+        p.see_all = True
+        rows = run(p.history())
+        self.assertNotIn("Jemand anderes", [r["who"] for r in rows])
+        listed = run(p.directory())
+        self.assertIn(False, [x["own"] for x in listed])
+        with self.assertRaises(AccessError):
+            run(p.remove_person(THEIRS))
+        self.assertFalse([c for c in calls if c[0] != "GET" and "system/logs" not in c[1]])
+
+    def test_bearbeiten_nur_eigene_und_nur_eigene_tueren(self):
+        p, calls = fake()
+        for args in ((THEIRS, "A", "B", ["Gartentor"]), (MINE, "", "B", ["Gartentor"]), (MINE, "A", "B", ["Wohnung 2"])):
+            with self.assertRaises(AccessError):
+                run(p.update_person(*args))
+        self.assertFalse([c for c in calls if c[0] != "GET"])
+        run(p.update_person(MINE, "Neu", "", ["Gartentor"]))
+        self.assertTrue(any(c[0] == "PUT" and c[2] == {"first_name": "Neu", "last_name": "-"} for c in calls))
+        self.assertIn("doors", next(x for x in run(p.with_doors()) if x["own"]))
+
     def test_person_nur_mit_eigenen_tueren(self):
         p, calls = fake()
         self.assertEqual(run(p.create_person("Oma", "Z", ["Gartentor"]))["id"], NEW)

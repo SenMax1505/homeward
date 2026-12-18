@@ -13,9 +13,24 @@ from typing import Any, Dict, List
 from .guests import BASE, _ID, AccessError, Guests
 
 OTHER, UNKNOWN = "Jemand anderes", "Unbekannt"
+# Womit geöffnet wurde. Die Bezeichnungen im Protokoll sind nicht an einer echten Anlage geprüft.
+HOW = {"NFC": "Karte", "PIN_CODE": "PIN", "FACE": "Gesicht", "FINGERPRINT": "Finger", "MOBILE_UNLOCK": "Handy",
+       "MOBILE_TAP": "Handy", "MOBILE_BUTTON": "Handy", "REMOTE_THROUGH_UAH": "App", "TOUCH_PASS": "Touch Pass"}
 
 
 class People(Guests):
+    see_all = False   # True: alle Personen aus UniFi abgleichen und im Verlauf mit Namen zeigen
+
+    async def directory(self) -> List[Dict[str, Any]]:
+        """Personenliste für die Anzeige. Ändern lassen sich immer nur die eigenen (own)."""
+        if not self.see_all:
+            return [dict(p, own=True) for p in await self.persons()]
+        rows = await self.request("GET", BASE + "/users?page_size=200", None) or []
+        return [{"id": u.get("id"), "name": (str(u.get("first_name") or "") + " " + str(u.get("last_name") or "")).strip(),
+                 "status": u.get("status"), "first": u.get("first_name"), "last": "" if u.get("last_name") == "-" else u.get("last_name"),
+                 "own": str(u.get("employee_number") or "").startswith(self.person_prefix)}
+                for u in rows if u.get("status") != "DEACTIVATED"]
+
     @property
     def person_prefix(self) -> str:
         return "hw:" + self.owner + ":"
@@ -30,6 +45,27 @@ class People(Guests):
         if not _ID.match(str(person_id or "")) or person_id not in {p["id"] for p in await self.persons()}:
             raise AccessError("Diese Person gibt es nicht oder sie gehört einer anderen Wohnung")
         return person_id
+
+    async def with_doors(self) -> List[Dict[str, Any]]:
+        """Wie directory, dazu bei eigenen Personen die Türen und die Namensteile zum Bearbeiten."""
+        people = await self.directory()
+        door_names = {v: k for k, v in (await self.doors()).items()}
+        policies = await self.request("GET", BASE + "/access_policies", None) or []
+        by_name = {p.get("name"): p for p in policies}
+        for person in people:
+            if person["own"]:
+                rule = by_name.get("homeward %s %s" % (self.owner, str(person["id"])[:8])) or {}
+                person["doors"] = [door_names[r["id"]] for r in rule.get("resource") or [] if r.get("id") in door_names]
+        return people
+
+    async def update_person(self, person_id: str, first: str, last: str, doors: List[str]) -> None:
+        uid = await self._own(person_id)
+        first, last = " ".join(str(first or "").split())[:40], " ".join(str(last or "").split())[:40]
+        if not first:
+            raise AccessError("Vorname fehlt")
+        await self._door_ids(doors)          # zuerst prüfen, dann ändern
+        await self.request("PUT", BASE + "/users/" + uid, {"first_name": first, "last_name": last or "-"})
+        await self._assign(uid, doors)
 
     async def create_person(self, first: str, last: str, doors: List[str]) -> Dict[str, Any]:
         first, last = " ".join(str(first or "").split())[:40], " ".join(str(last or "").split())[:40]
@@ -115,10 +151,10 @@ class People(Guests):
         await self.request("PUT", BASE + "/users/" + uid, {"status": "DEACTIVATED"})
 
     async def history(self, days: float = 7) -> List[Dict[str, Any]]:
-        """Nur Zutritte an den eigenen Türen; Namen nur für selbst angelegte Personen und Gäste."""
+        """Nur Zutritte an den eigenen Türen; Namen nur für selbst angelegte Personen und Gäste (mit see_all: für alle)."""
         days = min(max(float(days), 0.1), 30)
         doors = {v: k for k, v in (await self.doors()).items()}
-        names = {p["id"]: p["name"] for p in await self.persons()}
+        names = {p["id"]: p["name"] for p in await self.directory()}
         names.update({g["id"]: str(g["name"]) + " (Gast)" for g in await self.list()})
         until = int(self.clock())
         data = await self.request("POST", BASE + "/system/logs?page_size=200&page_num=1",
@@ -131,7 +167,9 @@ class People(Guests):
             if door is None:
                 continue
             actor = str((src.get("actor") or {}).get("id") or "")
-            who = names.get(actor) or (OTHER if actor else UNKNOWN)
-            out.append({"time": hit.get("@timestamp"), "door": door, "who": who,
+            shown = str((src.get("actor") or {}).get("display_name") or "") if self.see_all else ""
+            who = names.get(actor) or shown or (OTHER if actor else UNKNOWN)
+            method = str((src.get("authentication") or {}).get("credential_provider") or "")
+            out.append({"time": hit.get("@timestamp"), "door": door, "who": who, "how": HOW.get(method, ""),
                         "ok": (src.get("event") or {}).get("result") == "ACCESS"})
         return out

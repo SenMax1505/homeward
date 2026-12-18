@@ -12,7 +12,7 @@ const ALLOWED = {
   heat_plans: ['homeward_heatplans', ['select', 'combine', 'set_room', 'new_plan', 'delete_plan']],
   timers: ['homeward_timers', ['save_plan', 'delete_plan']],
   share: ['homeward_share', ['set']],
-  persons: ['homeward_access', ['create_person', 'set_pin', 'remove_person', 'create_guest', 'revoke_guest', 'set_doors']],
+  persons: ['homeward_access', ['create_person', 'update_person', 'set_pin', 'remove_person', 'create_guest', 'revoke_guest', 'set_doors']],
 };
 const ANSWERS = new Set(['get', 'history', 'list_persons', 'list_guests', 'list_doors', 'create_person', 'set_pin', 'create_guest']);
 

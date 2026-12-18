@@ -8,6 +8,7 @@ Einstellung (je Wohnung im eigenen Home Assistant):
       owner: Wohnung 1
       doors: [Gartentor, Balkontür]     # nur diese darf die Wohnung vergeben
       max_hours: 24
+      see_all: true                     # alle Personen aus UniFi abgleichen (sonst nur selbst angelegte)
 Aktionen: homeward_access.create_guest (Antwort enthält den Code), .list_guests, .revoke_guest
 Die Trennung der Wohnungen sitzt hier im Home Assistant. Der Schlüssel der Konsole bleibt hier.
 Nicht mit echten Geräten getestet.
@@ -35,7 +36,7 @@ def parse_config(conf: Dict[str, Any]) -> Dict[str, Any]:
     if any(c in host for c in "/?#@ "):
         raise ValueError("host ist nur die Adresse der Konsole, ohne https:// und Pfad")
     return {"host": host, "token": str(conf["token"]), "owner": str(conf["owner"]), "doors": list(conf["doors"]),
-            "max_hours": float(conf.get("max_hours", 24)), "verify_ssl": bool(conf.get("verify_ssl", False))}
+            "max_hours": float(conf.get("max_hours", 24)), "verify_ssl": bool(conf.get("verify_ssl", False)), "see_all": bool(conf.get("see_all", False))}
 
 
 async def async_setup(hass, config) -> bool:
@@ -63,6 +64,7 @@ async def async_setup(hass, config) -> bool:
         return data.get("data")
 
     guests = People(request, rt["owner"], rt["doors"], rt["max_hours"])
+    guests.see_all = rt["see_all"]
 
     async def guarded(coro):
         try:
@@ -92,8 +94,12 @@ async def async_setup(hass, config) -> bool:
         return await guarded(guests.create_person(call.data.get("first_name"), call.data.get("last_name"),
                                                   door_list(call.data.get("doors"))))
 
+    async def update_person(call):
+        await guarded(guests.update_person(call.data.get("id"), call.data.get("first_name"), call.data.get("last_name"),
+                                           door_list(call.data.get("doors"))))
+
     async def list_persons(call):
-        return {"persons": await guarded(guests.persons())}
+        return {"persons": await guarded(guests.with_doors())}
 
     async def set_doors(call):
         await guarded(guests.set_doors(call.data.get("id"), door_list(call.data.get("doors"))))
@@ -119,7 +125,7 @@ async def async_setup(hass, config) -> bool:
     for name, func in (("create_person", create_person), ("list_persons", list_persons), ("set_pin", set_pin),
                        ("start_card", start_card), ("history", history)):
         hass.services.async_register(DOMAIN, name, func, supports_response=SupportsResponse.ONLY)
-    for name, func in (("set_doors", set_doors), ("finish_card", finish_card), ("invite_phone", invite_phone), ("remove_person", remove_person)):
+    for name, func in (("update_person", update_person), ("set_doors", set_doors), ("finish_card", finish_card), ("invite_phone", invite_phone), ("remove_person", remove_person)):
         hass.services.async_register(DOMAIN, name, func)
     hass.services.async_register(DOMAIN, "create_guest", create_guest, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "list_guests", list_guests, supports_response=SupportsResponse.ONLY)

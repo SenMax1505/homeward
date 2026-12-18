@@ -2,6 +2,7 @@
 # Schlüssel in der UniFi-Konsole erzeugen (Access > Einstellungen > API) und in secrets.yaml eintragen.
 homeward:
   access:
+    # see_all: true   # alle Personen aus UniFi und alle Namen im Verlauf (nicht für vermietete Wohnungen)
     host: PLATZHALTER_UNIFI_ADRESSE        # z. B. 192.168.1.1
     token: !secret unifi_access_token
     owner: Wohnung 1

@@ -25,7 +25,7 @@
           const li = document.createElement('li');
           if (!r.ok) li.className = 'no';
           const left = document.createElement('div');
-          left.append(line('who', r.who), line('sub', r.door + (r.ok ? '' : ' (abgewiesen)')));
+          left.append(line('who', r.who), line('sub', r.door + (r.how ? ', ' + r.how : '') + (r.ok ? '' : ' (abgewiesen)')));
           li.append(left, line('sub', new Date(r.time).toLocaleString()));
           list.append(li);
         }
