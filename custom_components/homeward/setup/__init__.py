@@ -10,6 +10,7 @@ Nicht mit echten Geräten getestet.
 
 from __future__ import annotations
 
+import hmac
 import html
 import io
 import logging
@@ -58,6 +59,10 @@ def qr_svg(text: str) -> str:
         return ""
 
 
+def secret_ok(expected: str, given) -> bool:
+    return len(expected) >= 16 and hmac.compare_digest(str(given or "").encode(), expected.encode())
+
+
 def page_html(state: Dict[str, Any], base_url: str) -> str:
     rep = html.escape(state.get("report") or "Noch kein Durchlauf. Dienst homeward_setup.scan starten.")
     knx = html.escape(state.get("knx_report") or "")
@@ -100,13 +105,17 @@ async def async_setup(hass, config) -> bool:  # pragma: no cover - braucht Home 
         state["knx_report"] = res["report"]
         _notify("Homeward KNX", res["report"] + ("\n\nDateien: " + ", ".join(paths) if paths else ""))
 
+    page_secret = str(cfg.get("page_secret") or "")
+
     class SetupView(HomeAssistantView):
         url = "/homeward_setup/"
         name = "homeward_setup"
-        requires_auth = True
+        requires_auth = False   # ein Browser schickt kein Zugriffstoken mit: dafür das Seiten-Geheimwort
 
         async def get(self, request):
             from aiohttp import web
+            if not secret_ok(page_secret, request.query.get("secret")):
+                return web.Response(status=401)
             base = ""
             try:
                 from homeassistant.helpers.network import get_url
@@ -117,5 +126,8 @@ async def async_setup(hass, config) -> bool:  # pragma: no cover - braucht Home 
 
     hass.services.async_register(DOMAIN, "scan", scan)
     hass.services.async_register(DOMAIN, "import_ets", import_ets)
-    hass.http.register_view(SetupView())
+    if len(page_secret) >= 16:
+        hass.http.register_view(SetupView())
+    else:
+        _LOGGER.info("Homeward Einrichtung: ohne page_secret (mindestens 16 Zeichen) gibt es keine Seite, der Bericht steht in den Benachrichtigungen")
     return True

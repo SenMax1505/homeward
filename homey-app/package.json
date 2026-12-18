@@ -4,7 +4,7 @@
   "private": true,
   "description": "Homey-App: Homeward fuer Homeward (ohne Fremdpakete)",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "license": "MIT"
 }

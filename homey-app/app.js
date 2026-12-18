@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { HaClient } = require('./lib/ha-client');
 const { HaLink } = require('./lib/link');
+const { ChangeWatcher } = require('./lib/changes');
 
 const WATCHED = ['ha_url', 'ha_token', 'house_url', 'house_token', 'poll_seconds'];
 /* Zwei Quellen: 'own' = Home Assistant der eigenen Wohnung, 'house' = gemeinsamer Home Assistant des Hauses. */
@@ -33,6 +34,14 @@ class HassBridgeApp extends Homey.App {
       this.homey.flow.getActionCard('person_create').registerRunListener((args) => this.createPerson(args));
       this.homey.flow.getActionCard('person_phone').registerRunListener((args) => this.invitePhone(args));
       this.homey.flow.getActionCard('person_pin').registerRunListener((args) => this.createPersonPin(args));
+    }
+
+    if (this.homey.flow && this.homey.flow.getTriggerCard) await this.setupChangeCard();
+    if (this.homey.flow && this.homey.flow.getActionCard) {
+      this.homey.flow.getActionCard('ha_notify').registerRunListener(async (args) => {
+        await this.ownClient().notify(args);
+        return true;
+      });
     }
 
     this.log('Homeward gestartet');
@@ -76,6 +85,29 @@ class HassBridgeApp extends Homey.App {
     const person = await this.findOwnPerson(args.name);
     const { pin } = await this.ownClient().access('set_pin', { id: person.id });
     return { code: pin };
+  }
+
+  async setupChangeCard() {
+    const card = this.homey.flow.getTriggerCard('entity_changed');
+    const watcher = new ChangeWatcher({
+      link: this.links.own,
+      onChange: (id, tokens) => card.trigger(tokens, { id }).catch(() => {}),
+    });
+    card.registerRunListener(async (args, state) => Boolean(args.entity && args.entity.id === state.id));
+    card.registerArgumentAutocompleteListener('entity', async (query) => {
+      const q = String(query || '').toLowerCase();
+      const states = await this.ownClient().getStates();
+      return states
+        .map((s) => ({ id: s.entity_id, name: String((s.attributes && s.attributes.friendly_name) || s.entity_id), description: s.entity_id }))
+        .filter((e) => (e.name + ' ' + e.id).toLowerCase().includes(q))
+        .slice(0, 50);
+    });
+    const refresh = async () => {
+      const rows = await card.getArgumentValues();
+      watcher.set(rows.map((r) => r.entity && r.entity.id));
+    };
+    card.on('update', () => refresh().catch((e) => this.log(e.message)));
+    await refresh().catch((e) => this.log(e.message));
   }
 
   async onUninit() {

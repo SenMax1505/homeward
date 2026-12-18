@@ -635,6 +635,65 @@
             "filter": "driver_id=sensor"
           }
         ]
+      },
+      {
+        "id": "entity_changed",
+        "title": {
+          "en": "Something in Home Assistant changed",
+          "de": "In Home Assistant hat sich etwas geändert"
+        },
+        "titleFormatted": {
+          "en": "[[entity]] changed",
+          "de": "[[entity]] hat sich geändert"
+        },
+        "args": [
+          {
+            "name": "entity",
+            "type": "autocomplete",
+            "title": {
+              "en": "Entry",
+              "de": "Eintrag"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Name",
+              "de": "Name"
+            },
+            "example": {
+              "en": "Washer",
+              "de": "Washer"
+            }
+          },
+          {
+            "name": "old",
+            "type": "string",
+            "title": {
+              "en": "Before",
+              "de": "Vorher"
+            },
+            "example": {
+              "en": "on",
+              "de": "on"
+            }
+          },
+          {
+            "name": "new",
+            "type": "string",
+            "title": {
+              "en": "Now",
+              "de": "Jetzt"
+            },
+            "example": {
+              "en": "off",
+              "de": "off"
+            }
+          }
+        ]
       }
     ],
     "actions": [
@@ -794,6 +853,56 @@
               "en": "Email",
               "de": "E-Mail"
             }
+          }
+        ]
+      },
+      {
+        "id": "ha_notify",
+        "title": {
+          "en": "Send a message via Home Assistant",
+          "de": "Nachricht über Home Assistant schicken"
+        },
+        "titleFormatted": {
+          "en": "Send [[title]] [[message]] to [[target]], camera [[camera]]",
+          "de": "[[title]] [[message]] an [[target]] schicken, Kamera [[camera]]"
+        },
+        "hint": {
+          "en": "Target: persistent_notification, or mobile_app_... (needs the Home Assistant app on that phone). Camera is optional.",
+          "de": "Ziel: persistent_notification oder mobile_app_... (braucht die Home-Assistant-App auf dem Handy). Kamera ist freiwillig."
+        },
+        "args": [
+          {
+            "name": "target",
+            "type": "text",
+            "title": {
+              "en": "Target",
+              "de": "Ziel"
+            }
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "title": {
+              "en": "Title",
+              "de": "Titel"
+            }
+          },
+          {
+            "name": "message",
+            "type": "text",
+            "title": {
+              "en": "Message",
+              "de": "Nachricht"
+            }
+          },
+          {
+            "name": "camera",
+            "type": "text",
+            "title": {
+              "en": "Camera (optional)",
+              "de": "Kamera (freiwillig)"
+            },
+            "required": false
           }
         ]
       }

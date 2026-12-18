@@ -152,6 +152,22 @@ class HaClient {
     return res.service_response;
   }
 
+  /** Nachricht in Home Assistant: in die Oberfläche oder an ein Handy mit der Home-Assistant-App. */
+  async notify({ target, title, message, camera }) {
+    const to = String(target || '').trim();
+    const text = String(message || '').trim().slice(0, 1000);
+    if (!text) throw new HaError('Nachricht fehlt.');
+    const data = { title: String(title || 'Homeward').slice(0, 120), message: text };
+    if (to === 'persistent_notification') return this._request('POST', '/api/services/persistent_notification/create', data);
+    if (!/^mobile_app_[a-z0-9_]+$/.test(to)) throw new HaError('Ziel: persistent_notification oder mobile_app_... (Name aus Home Assistant).');
+    const cam = String(camera || '').trim();
+    if (cam) {
+      if (!/^camera\.[a-z0-9_]+$/.test(cam)) throw new HaError('Kamera ungültig: ' + cam);
+      data.data = { image: '/api/camera_proxy/' + cam };
+    }
+    return this._request('POST', '/api/services/notify/' + to, data);
+  }
+
   async callAction(domain, action, data) {
     const key = domain + '.' + action;
     if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);

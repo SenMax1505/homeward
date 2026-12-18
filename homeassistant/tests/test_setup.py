@@ -117,6 +117,10 @@ class Gesamt(unittest.TestCase):
             self.assertTrue(p[0].endswith(os.path.join("homeward", "a.yaml")))
             os.makedirs(os.path.join(d, "packages"))
             self.assertTrue(hs.write_files(d, {"b.yaml": "y"})[0].endswith(os.path.join("packages", "b.yaml")))
+        key = "a" * 16
+        self.assertTrue(hs.secret_ok(key, key))
+        for bad in (("", ""), (key, None), (key, "b" * 16), ("kurz", "kurz")):
+            self.assertFalse(hs.secret_ok(*bad))
         h = hs.page_html({"report": "<b>"}, "http://ha.local:8123")
         self.assertIn("&lt;b&gt;", h); self.assertNotIn("<b>", h.split("<pre")[1].split("</pre>")[0])
         self.assertNotIn("token", h.lower().replace("zugriffstoken", "").replace("zugriffsschlüssel", ""))
