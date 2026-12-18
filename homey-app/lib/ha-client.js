@@ -142,6 +142,16 @@ class HaClient {
     return res.service_response;
   }
 
+  /** Heizpläne lesen und ändern; nur diese Dienste, geprüft wird in Home Assistant. */
+  async heatPlans(service, data) {
+    if (!['get', 'select', 'combine', 'set_room', 'new_plan', 'delete_plan'].includes(service)) throw new HaError('Aktion nicht erlaubt: ' + service);
+    const path = '/api/services/homeward_heatplans/' + service;
+    if (service !== 'get') return this._request('POST', path, data || {});
+    const res = await this._request('POST', path + '?return_response', {});
+    if (!res || !res.service_response) throw new HaError('Keine Antwort. Sind die Heizpläne in Home Assistant eingerichtet?');
+    return res.service_response;
+  }
+
   async callAction(domain, action, data) {
     const key = domain + '.' + action;
     if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);

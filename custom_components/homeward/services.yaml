@@ -64,3 +64,15 @@ select:
 combine:
   name: Heizplan-Kombination wählen
   description: homeward_heatplans.combine (name).
+get:
+  name: Heizpläne lesen
+  description: homeward_heatplans.get
+set_room:
+  name: Zeiten eines Zimmers ändern
+  description: homeward_heatplans.set_room
+new_plan:
+  name: Neuen Heizplan anlegen
+  description: homeward_heatplans.new_plan
+delete_plan:
+  name: Heizplan löschen
+  description: homeward_heatplans.delete_plan

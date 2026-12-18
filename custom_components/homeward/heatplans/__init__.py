@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict
 
+from .editor import Editor
 from .plans import OFF, Scheduler, parse_config
 
 DOMAIN = "homeward_heatplans"
@@ -30,40 +31,61 @@ async def async_setup(hass, config) -> bool:
     if conf is None:
         return True
     try:
-        rt = parse_config(conf)
+        parse_config(conf)
     except (ValueError, TypeError, KeyError, IndexError, AttributeError) as err:
         _LOGGER.error("Homeward Heizpläne: Einstellung fehlerhaft: %s", err)
         return False
 
     from datetime import timedelta
+    from homeassistant.core import SupportsResponse
     from homeassistant.exceptions import HomeAssistantError
     from homeassistant.helpers.event import async_track_time_interval
     from homeassistant.helpers.storage import Store
     from homeassistant.util import dt
 
     store = Store(hass, 1, DOMAIN)
-    scheduler = Scheduler(rt, await store.async_load())
+    saved = await store.async_load() or {}
+    if "selection" not in saved:                      # erste Fassung speicherte nur die Auswahl
+        saved = {"selection": saved, "changes": {}}
+    editor = Editor(conf, saved.get("changes"), saved.get("selection"))
 
     async def run(_now=None):
         now = dt.now()
-        await apply(hass, scheduler, now.hour * 60 + now.minute, now.weekday() >= 5)
+        await apply(hass, editor.scheduler, now.hour * 60 + now.minute, now.weekday() >= 5)
 
     async def change(job, *args):
         try:
             job(*args)
-        except ValueError as err:
+        except (ValueError, TypeError, KeyError, IndexError) as err:
             raise HomeAssistantError(str(err)) from err
-        await store.async_save(scheduler.selection)
+        await store.async_save({"selection": editor.scheduler.selection, "changes": editor.changes})
         await run()
 
+    def data(call, *keys):
+        return [call.data.get(k) for k in keys]
+
     async def select(call):
-        await change(scheduler.select, call.data.get("area"), call.data.get("plan"))
+        await change(editor.scheduler.select, *data(call, "area", "plan"))
 
     async def combine(call):
-        await change(scheduler.combine, call.data.get("name"))
+        await change(editor.scheduler.combine, call.data.get("name"))
 
-    hass.services.async_register(DOMAIN, "select", select)
-    hass.services.async_register(DOMAIN, "combine", combine)
+    async def set_room(call):
+        await change(editor.set_room, *data(call, "area", "plan", "room", "points"))
+
+    async def new_plan(call):
+        await change(editor.new_plan, *data(call, "area", "name", "based_on"))
+
+    async def delete_plan(call):
+        await change(editor.delete_plan, *data(call, "area", "plan"))
+
+    async def get(call):
+        return editor.view()
+
+    for name, func in (("select", select), ("combine", combine), ("set_room", set_room), ("new_plan", new_plan),
+                       ("delete_plan", delete_plan)):
+        hass.services.async_register(DOMAIN, name, func)
+    hass.services.async_register(DOMAIN, "get", get, supports_response=SupportsResponse.ONLY)
     async_track_time_interval(hass, run, timedelta(minutes=1))
     await run()
     return True

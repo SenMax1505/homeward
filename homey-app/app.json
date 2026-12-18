@@ -578,6 +578,24 @@
           "path": "/history"
         }
       }
+    },
+    "heat_plans": {
+      "id": "heat_plans",
+      "name": {
+        "en": "Heating plans",
+        "de": "Heizpläne"
+      },
+      "height": 460,
+      "api": {
+        "plans": {
+          "method": "GET",
+          "path": "/plans"
+        },
+        "change": {
+          "method": "POST",
+          "path": "/change"
+        }
+      }
     }
   },
   "flow": {
