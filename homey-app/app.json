@@ -596,6 +596,24 @@
           "path": "/change"
         }
       }
+    },
+    "timers": {
+      "id": "timers",
+      "name": {
+        "en": "Time switch",
+        "de": "Zeitschaltuhr"
+      },
+      "height": 420,
+      "api": {
+        "list": {
+          "method": "GET",
+          "path": "/list"
+        },
+        "change": {
+          "method": "POST",
+          "path": "/change"
+        }
+      }
     }
   },
   "flow": {
@@ -903,6 +921,38 @@
               "de": "Kamera (freiwillig)"
             },
             "required": false
+          }
+        ]
+      },
+      {
+        "id": "on_for",
+        "title": {
+          "en": "Turn on for a while",
+          "de": "Für eine Dauer einschalten"
+        },
+        "titleFormatted": {
+          "en": "Turn [[device]] on for [[minutes]] minutes",
+          "de": "[[device]] für [[minutes]] Minuten einschalten"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "autocomplete",
+            "title": {
+              "en": "Device",
+              "de": "Gerät"
+            }
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "title": {
+              "en": "Minutes",
+              "de": "Minuten"
+            }
           }
         ]
       }

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--line:var(--homey-line-color,#8884);--accent:#0f4c5c;--on:#e36414}
+  body{margin:0;font-size:14px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+  button:hover{border-color:var(--accent)} button:focus-visible{outline:2px solid var(--on);outline-offset:1px}
+  button:active{transform:translateY(1px)} button:disabled{opacity:.45;cursor:default}
+  button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.icon{padding:6px;width:32px;justify-content:center}
+  svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  input[type=number]{width:70px} select{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .card{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+  .room{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+  .room h4{margin:0 0 6px;font-size:14px}
+  .day{opacity:.65;font-size:12px;margin:4px 0}
+  #msg{color:var(--homey-color-red,#c62828);font-size:13px}
+</style>
+</head>
+<body class="homey-widget">
+<svg style="display:none">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></symbol>
+</svg>
+<div id="devices"></div>
+<div class="card"><h4>Zeitpläne</h4><div id="plans"></div><div class="row" id="form"></div><div class="row" id="days"></div><div class="row" id="save"></div></div>
+<p id="msg" role="status"></p>
+<script>
+  function onHomeyReady(Homey) {
+    let data = null, edit = null;
+    const days = new Set([0, 1, 2, 3, 4, 5, 6]);
+    const DAY = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + name); s.append(u); return s; };
+    const button = (label, fn, opts = {}) => {
+      const b = el('button', (opts.sel ? 'sel ' : '') + (opts.icon && !label ? 'icon' : ''));
+      b.type = 'button';
+      if (opts.icon) b.append(icon(opts.icon));
+      if (label) b.append(el('span', '', label));
+      if (opts.title) { b.title = opts.title; b.setAttribute('aria-label', opts.title); }
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const WORDS = { kueche: 'Küche', buero: 'Büro', gaenge: 'Gänge', gemuetlich: 'Gemütlich', kuehl: 'Kühl', kuehler: 'Kühler' };
+
+    const field = (tag, label, attrs) => { const e = el(tag); Object.assign(e, attrs || {}); e.setAttribute('aria-label', label); return e; };
+    const select = field('select', 'Gerät'), start = field('input', 'Beginn', { type: 'time', value: '07:00' });
+    const minutes = field('input', 'Dauer in Minuten', { type: 'number', min: 1, max: 1440, value: 30 });
+    const quick = field('input', 'Minuten zum sofort Einschalten', { type: 'number', min: 1, max: 1440, value: 15 });
+    const name = (entity) => (data.devices.find((d) => d.entity === entity) || {}).name || entity;
+
+    async function change(service, payload) {
+      $('msg').textContent = '';
+      try { data = await Homey.api('POST', '/change', { service, data: payload }); render(); return true; }
+      catch (err) { $('msg').textContent = err.message || String(err); return false; }
+    }
+
+    function render() {
+      $('devices').replaceChildren(
+        (() => { const row = el('div', 'row'); row.append(el('span', '', 'Sofort einschalten für'), quick, el('span', '', 'Minuten')); return row; })(),
+        ...data.devices.map((d) => {
+          const row = el('div', 'row');
+          const on = d.until && d.until * 1000 > Date.now();
+          row.append(button(d.name, () => change('on_for', { entity: d.entity, minutes: Number(quick.value) }), { icon: 'power', sel: on, title: d.name + ' einschalten' }));
+          if (on) row.append(el('span', '', 'bis ' + new Date(d.until * 1000).toLocaleTimeString('de', { hour: '2-digit', minute: '2-digit' })),
+            button('Aus', () => change('off', { entity: d.entity })));
+          return row;
+        }));
+      $('plans').replaceChildren(...data.plans.map((p) => {
+        const row = el('div', 'row');
+        const when = p.days.length === 7 ? 'täglich' : p.days.map((i) => DAY[i]).join(' ');
+        row.append(button(name(p.entity) + ', ' + p.start + ', ' + p.minutes + ' Min, ' + when, () => {
+          edit = p.id; select.value = p.entity; start.value = p.start; minutes.value = p.minutes;
+          days.clear(); p.days.forEach((i) => days.add(i)); render();
+        }, { sel: edit === p.id, title: 'Zeitplan ändern' }), button('', () => { edit = null; change('delete_plan', { id: p.id }); }, { icon: 'trash', title: 'Zeitplan löschen' }));
+        return row;
+      }));
+      const chosen = select.value;
+      select.replaceChildren(...data.devices.map((d) => new Option(d.name, d.entity)));
+      if (chosen) select.value = chosen;
+      $('form').replaceChildren(select, start, minutes, el('span', '', 'Min'));
+      $('days').replaceChildren(...DAY.map((label, i) => button(label, () => { if (days.has(i)) days.delete(i); else days.add(i); render(); }, { sel: days.has(i) })));
+      $('save').replaceChildren(button(edit ? 'Änderung speichern' : 'Zeitplan anlegen', async () => {
+        if (!days.size) { $('msg').textContent = 'Bitte mindestens einen Tag wählen.'; return; }
+        if (await change('save_plan', { entity: select.value, start: start.value, minutes: Number(minutes.value), days: [...days], id: edit })) { edit = null; render(); }
+      }, { icon: edit ? 'check' : 'plus' }));
+      Homey.setHeight(document.body.scrollHeight);
+    }
+
+    (async () => {
+      try { data = await Homey.api('GET', '/list', {}); render(); } catch (err) { $('msg').textContent = err.message || String(err); }
+      Homey.ready();
+    })();
+  }
+</script>
+</body>
+</html>

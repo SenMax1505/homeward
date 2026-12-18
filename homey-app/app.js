@@ -37,6 +37,7 @@ class HassBridgeApp extends Homey.App {
     }
 
     if (this.homey.flow && this.homey.flow.getTriggerCard) await this.setupChangeCard();
+    if (this.homey.flow && this.homey.flow.getActionCard) this.setupTimerCard();
     if (this.homey.flow && this.homey.flow.getActionCard) {
       this.homey.flow.getActionCard('ha_notify').registerRunListener(async (args) => {
         await this.ownClient().notify(args);
@@ -108,6 +109,20 @@ class HassBridgeApp extends Homey.App {
     };
     card.on('update', () => refresh().catch((e) => this.log(e.message)));
     await refresh().catch((e) => this.log(e.message));
+  }
+
+  setupTimerCard() {
+    const card = this.homey.flow.getActionCard('on_for');
+    card.registerArgumentAutocompleteListener('device', async (query) => {
+      const q = String(query || '').toLowerCase();
+      const { devices } = await this.ownClient().timers('get', {});
+      return devices.map((d) => ({ id: d.entity, name: d.name, description: d.entity }))
+        .filter((d) => (d.name + ' ' + d.id).toLowerCase().includes(q));
+    });
+    card.registerRunListener(async (args) => {
+      await this.ownClient().timers('on_for', { entity: args.device && args.device.id, minutes: args.minutes });
+      return true;
+    });
   }
 
   async onUninit() {

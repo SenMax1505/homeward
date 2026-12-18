@@ -15,6 +15,9 @@ const DRIVER_FOR_DOMAIN = {
   sensor: 'sensor',
   binary_sensor: 'sensor',
   climate: 'climate',
+  water_heater: 'climate', // Warmwasser: wie ein Thermostat
+  timer: 'switch',
+  schedule: 'sensor', // Zeitplan aus Home Assistant: nur Anzeige
   alarm_control_panel: 'alarm',
   event: 'sensor', // zum Beispiel UniFi-Klingel und Zutrittsereignisse
   vacuum: 'vacuum',
@@ -170,6 +173,26 @@ function describe(state) {
       }
       return base;
     }
+    case 'water_heater': {
+      base.capabilities = ['target_temperature', 'measure_temperature'];
+      base.capabilitiesOptions.target_temperature = {
+        min: num(a.min_temp) !== null ? num(a.min_temp) : 30,
+        max: num(a.max_temp) !== null ? num(a.max_temp) : 70,
+        step: num(a.target_temp_step) || 1,
+      };
+      const ops = Array.isArray(a.operation_list) ? a.operation_list.map(String) : [];
+      if (ops.length > 1) {
+        base.capabilities.push('ha_mode');
+        base.capabilitiesOptions.ha_mode = { values: ops.map((m) => ({ id: m, title: { en: m, de: HVAC_DE[m] || m } })) };
+      }
+      return base;
+    }
+    case 'timer':
+      base.capabilities = ['onoff'];
+      return base;
+    case 'schedule':
+      base.capabilities = ['alarm_generic'];
+      return base;
     case 'alarm_control_panel':
       base.capabilities = ['homealarm_state', 'alarm_generic'];
       return base;
@@ -306,6 +329,21 @@ function readCapabilities(state) {
       if (s && Array.isArray(a.hvac_modes) && a.hvac_modes.length > 1) out.ha_mode = String(s);
       break;
     }
+    case 'water_heater': {
+      const unit = a.temperature_unit;
+      const target = num(a.temperature);
+      const current = num(a.current_temperature);
+      if (target !== null) out.target_temperature = toCelsius(target, unit);
+      if (current !== null) out.measure_temperature = toCelsius(current, unit);
+      if (Array.isArray(a.operation_list) && a.operation_list.length > 1) out.ha_mode = String(a.operation_mode || s);
+      break;
+    }
+    case 'timer':
+      out.onoff = s === 'active';
+      break;
+    case 'schedule':
+      out.alarm_generic = s === 'on';
+      break;
     case 'alarm_control_panel': {
       out.alarm_generic = s === 'triggered';
       if (s === 'disarmed') out.homealarm_state = 'disarmed';
@@ -406,6 +444,13 @@ function commandFor(entityId, capability, value, current = {}) {
     case 'climate':
       if (capability === 'ha_mode') return { domain, action: 'set_hvac_mode', data: { ...target, hvac_mode: String(value) } };
       if (capability === 'target_temperature') return { domain, action: 'set_temperature', data: { ...target, temperature: Number(value) } };
+      return null;
+    case 'water_heater':
+      if (capability === 'ha_mode') return { domain, action: 'set_operation_mode', data: { ...target, operation_mode: String(value) } };
+      if (capability === 'target_temperature') return { domain, action: 'set_temperature', data: { ...target, temperature: Number(value) } };
+      return null;
+    case 'timer':
+      if (capability === 'onoff') return { domain, action: value ? 'start' : 'cancel', data: target };
       return null;
     case 'scene':
     case 'script':

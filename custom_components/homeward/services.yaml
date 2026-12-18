@@ -76,3 +76,12 @@ new_plan:
 delete_plan:
   name: Heizplan löschen
   description: homeward_heatplans.delete_plan
+on_for:
+  name: Für eine Dauer einschalten
+  description: homeward_timers.on_for
+off:
+  name: Zeitschaltuhr ausschalten
+  description: homeward_timers.off
+save_plan:
+  name: Zeitplan speichern
+  description: homeward_timers.save_plan

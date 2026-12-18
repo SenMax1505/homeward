@@ -1,0 +1,6 @@
+# Homeward Zeitschaltuhr: nur diese Geräte darf sie schalten. PLATZHALTER ersetzen.
+homeward:
+  timers:
+    devices:
+      - switch.PLATZHALTER_KAFFEE
+      - valve.PLATZHALTER_GARTENWASSER

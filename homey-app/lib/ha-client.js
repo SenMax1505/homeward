@@ -22,6 +22,7 @@ const ALLOWED_ACTIONS = new Set([
   'lock.lock', 'lock.unlock',
   'button.press',
   'climate.set_temperature', 'climate.set_hvac_mode',
+  'water_heater.set_temperature', 'water_heater.set_operation_mode', 'timer.start', 'timer.cancel',
   'media_player.turn_on', 'media_player.turn_off', 'media_player.media_play', 'media_player.media_pause',
   'media_player.media_next_track', 'media_player.media_previous_track', 'media_player.volume_set', 'media_player.volume_mute',
   'vacuum.start', 'vacuum.stop', 'vacuum.return_to_base',
@@ -166,6 +167,16 @@ class HaClient {
       data.data = { image: '/api/camera_proxy/' + cam };
     }
     return this._request('POST', '/api/services/notify/' + to, data);
+  }
+
+  /** Zeitschaltuhr; welche Geräte sie schalten darf, steht in Home Assistant. */
+  async timers(service, data) {
+    if (!['get', 'on_for', 'off', 'save_plan', 'delete_plan'].includes(service)) throw new HaError('Aktion nicht erlaubt: ' + service);
+    const path = '/api/services/homeward_timers/' + service;
+    if (service !== 'get') return this._request('POST', path, data || {});
+    const res = await this._request('POST', path + '?return_response', {});
+    if (!res || !res.service_response) throw new HaError('Keine Antwort. Ist die Zeitschaltuhr in Home Assistant eingerichtet?');
+    return res.service_response;
   }
 
   async callAction(domain, action, data) {
