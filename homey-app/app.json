@@ -11,8 +11,8 @@
     "de": "Homeward"
   },
   "description": {
-    "en": "Your whole home in one place",
-    "de": "Dein ganzes Zuhause an einem Ort"
+    "en": "All-in-one smart home manager with Home Assistant",
+    "de": "All-in-One Smart-Home-Verwaltung mit Home Assistant"
   },
   "category": [
     "tools"
@@ -602,6 +602,24 @@
       "name": {
         "en": "Time switch",
         "de": "Zeitschaltuhr"
+      },
+      "height": 420,
+      "api": {
+        "list": {
+          "method": "GET",
+          "path": "/list"
+        },
+        "change": {
+          "method": "POST",
+          "path": "/change"
+        }
+      }
+    },
+    "share": {
+      "id": "share",
+      "name": {
+        "en": "Smart home systems",
+        "de": "Smart-Home-Systeme"
       },
       "height": 420,
       "api": {

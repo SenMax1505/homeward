@@ -1,0 +1,4 @@
+# Homeward Systeme (Apple Home, Google Home, SmartThings).
+# Je System in Home Assistant Matter Hub eine Bruecke anlegen mit Filter Etikett homeward_apple / homeward_google / homeward_smartthings.
+homeward:
+  share: {}

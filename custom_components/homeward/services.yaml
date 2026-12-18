@@ -85,3 +85,12 @@ off:
 save_plan:
   name: Zeitplan speichern
   description: homeward_timers.save_plan
+silence:
+  name: Haus-Alarm stummschalten
+  description: homeward_sirens.silence
+test:
+  name: Haus-Alarm Probe
+  description: homeward_sirens.test
+set:
+  name: Gerät an Systeme weitergeben
+  description: homeward_share.set (entity, systems)

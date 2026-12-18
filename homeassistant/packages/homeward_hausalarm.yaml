@@ -1,0 +1,15 @@
+# Homeward Haus-Alarm. PLATZHALTER ersetzen: alle Sirenen und Lichter aller Wohnungen.
+homeward:
+  sirens:
+    sirens: [siren.PLATZHALTER_SIRENE]
+    lights: [light.PLATZHALTER_FLUR]
+    # extra: [input_boolean.alarm_andere_wohnung]
+
+# Erscheinen als Schalter in Apple Home und als Taste in Homey.
+script:
+  hausalarm_stumm:
+    alias: Haus-Alarm stumm
+    sequence: [{action: homeward_sirens.silence}]
+  hausalarm_probe:
+    alias: Haus-Alarm Probe
+    sequence: [{action: homeward_sirens.test}]

@@ -179,6 +179,15 @@ class HaClient {
     return res.service_response;
   }
 
+  async share(service, data) {
+    if (!['get', 'set'].includes(service)) throw new HaError('Aktion nicht erlaubt: ' + service);
+    const path = '/api/services/homeward_share/' + service;
+    if (service !== 'get') return this._request('POST', path, data || {});
+    const res = await this._request('POST', path + '?return_response', {});
+    if (!res || !res.service_response) throw new HaError('Keine Antwort. Ist der Teil "Systeme" in Home Assistant eingerichtet?');
+    return res.service_response;
+  }
+
   async callAction(domain, action, data) {
     const key = domain + '.' + action;
     if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);
