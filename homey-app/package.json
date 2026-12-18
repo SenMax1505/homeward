@@ -1,5 +1,5 @@
 {
-  "name": "org.homeward.homey",
+  "name": "app.homeward.manager",
   "version": "1.0.0",
   "private": true,
   "description": "Homey-App: Homeward fuer Homeward (ohne Fremdpakete)",
