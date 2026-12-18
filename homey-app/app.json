@@ -427,6 +427,43 @@
           "template": "add_devices"
         }
       ]
+    },
+    {
+      "id": "media",
+      "name": {
+        "en": "Music and TV",
+        "de": "Musik und Fernseher"
+      },
+      "class": "speaker",
+      "capabilities": [
+        "speaker_playing",
+        "volume_set"
+      ],
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/assets/images/driver_media_small.png",
+        "large": "/assets/images/driver_media_large.png",
+        "xlarge": "/assets/images/driver_media_xlarge.png"
+      },
+      "icon": "/drivers/media/assets/icon.svg",
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ]
     }
   ],
   "support": "https://github.com/SenMax1505/homeward/issues",
@@ -463,6 +500,32 @@
       "min": 0,
       "max": 100,
       "step": 1
+    },
+    "ha_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Mode",
+        "de": "Modus"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "off",
+          "title": {
+            "en": "off",
+            "de": "Aus"
+          }
+        },
+        {
+          "id": "heat",
+          "title": {
+            "en": "heat",
+            "de": "Heizen"
+          }
+        }
+      ]
     }
   },
   "widgets": {

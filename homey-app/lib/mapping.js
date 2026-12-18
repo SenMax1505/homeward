@@ -26,6 +26,7 @@ const DRIVER_FOR_DOMAIN = {
   fan: 'switch',
   valve: 'switch',
   camera: 'camera',
+  media_player: 'media',
   input_select: 'choice',
   select: 'choice',
   input_number: 'choice',
@@ -59,6 +60,10 @@ const BINARY = {
   tamper: 'alarm_tamper',
   carbon_monoxide: 'alarm_co',
 };
+
+const MEDIA = { PAUSE: 1, VOLUME_SET: 4, VOLUME_MUTE: 8, PREVIOUS: 16, NEXT: 32, TURN_ON: 128, TURN_OFF: 256, PLAY: 16384 };
+
+const HVAC_DE = { off: 'Aus', heat: 'Heizen', cool: 'Kühlen', auto: 'Automatik', heat_cool: 'Heizen und Kühlen', dry: 'Trocknen', fan_only: 'Nur Lüften' };
 
 const COVER = { OPEN: 1, CLOSE: 2, SET_POSITION: 4, STOP: 8, SET_TILT_POSITION: 128 };
 
@@ -103,6 +108,11 @@ function describe(state) {
       const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
       const dimmable = modes.some(m => m !== 'onoff' && m !== 'unknown');
       base.capabilities = dimmable ? ['onoff', 'dim'] : ['onoff'];
+      const color = modes.some(m => ['hs', 'rgb', 'rgbw', 'rgbww', 'xy'].includes(m));
+      const temp = modes.includes('color_temp');
+      if (color) base.capabilities.push('light_hue', 'light_saturation');
+      if (temp) base.capabilities.push('light_temperature');
+      if (color && temp) base.capabilities.push('light_mode');
       return base;
     }
     case 'switch':
@@ -153,6 +163,11 @@ function describe(state) {
         max: num(a.max_temp) !== null ? num(a.max_temp) : 30,
         step: num(a.target_temp_step) || 0.5,
       };
+      const hvac = Array.isArray(a.hvac_modes) ? a.hvac_modes.map(String) : [];
+      if (hvac.length > 1) {
+        base.capabilities.push('ha_mode');
+        base.capabilitiesOptions.ha_mode = { values: hvac.map((m) => ({ id: m, title: { en: m, de: HVAC_DE[m] || m } })) };
+      }
       return base;
     }
     case 'alarm_control_panel':
@@ -180,12 +195,36 @@ function describe(state) {
       base.capabilities = (f & 1) ? ['onoff', 'dim'] : ['onoff'];
       return base;
     }
+    case 'media_player': {
+      const f = num(a.supported_features) || 0;
+      if (f & (MEDIA.PLAY | MEDIA.PAUSE)) base.capabilities.push('speaker_playing');
+      if (f & MEDIA.PREVIOUS) base.capabilities.push('speaker_prev');
+      if (f & MEDIA.NEXT) base.capabilities.push('speaker_next');
+      if (f & MEDIA.VOLUME_SET) base.capabilities.push('volume_set');
+      if (f & MEDIA.VOLUME_MUTE) base.capabilities.push('volume_mute');
+      if (!base.capabilities.length && !(f & (MEDIA.TURN_ON | MEDIA.TURN_OFF))) return null; // nichts zu bedienen
+      base.capabilities.push('speaker_track', 'speaker_artist');
+      if (f & (MEDIA.TURN_ON | MEDIA.TURN_OFF)) base.capabilities.push('onoff');
+      return base;
+    }
     case 'camera':
       base.capabilities = []; // nur Bild
       return base;
     default:
       return null;
   }
+}
+
+/* Homey: light_temperature 0 = kalt, 1 = warm. Home Assistant: Kelvin (klein = warm). */
+function kelvinRange(a) {
+  const lo = num(a && a.min_color_temp_kelvin) || 2000;
+  const hi = num(a && a.max_color_temp_kelvin) || 6500;
+  return hi > lo ? [lo, hi] : [2000, 6500];
+}
+
+function kelvinToHomey(k, a) {
+  const [lo, hi] = kelvinRange(a);
+  return round2(clamp01((hi - k) / (hi - lo)));
 }
 
 function toCelsius(value, unit) {
@@ -208,6 +247,15 @@ function readCapabilities(state) {
       out.onoff = s === 'on';
       const b = num(a.brightness);
       if (s === 'on' && b !== null) out.dim = round2(clamp01(b / 255));
+      if (s === 'on') {
+        if (Array.isArray(a.hs_color)) {
+          out.light_hue = round2(clamp01(Number(a.hs_color[0]) / 360));
+          out.light_saturation = round2(clamp01(Number(a.hs_color[1]) / 100));
+        }
+        const k = num(a.color_temp_kelvin);
+        if (k !== null) out.light_temperature = kelvinToHomey(k, a);
+        if (a.color_mode) out.light_mode = a.color_mode === 'color_temp' ? 'temperature' : 'color';
+      }
       break;
     }
     case 'switch':
@@ -255,6 +303,7 @@ function readCapabilities(state) {
       const current = num(a.current_temperature);
       if (target !== null) out.target_temperature = toCelsius(target, unit);
       if (current !== null) out.measure_temperature = toCelsius(current, unit);
+      if (s && Array.isArray(a.hvac_modes) && a.hvac_modes.length > 1) out.ha_mode = String(s);
       break;
     }
     case 'alarm_control_panel': {
@@ -290,6 +339,16 @@ function readCapabilities(state) {
       if (p !== null && s === 'on') out.dim = round2(clamp01(p / 100));
       break;
     }
+    case 'media_player': {
+      out.onoff = !['off', 'standby'].includes(s);
+      out.speaker_playing = s === 'playing';
+      const v = num(a.volume_level);
+      if (v !== null) out.volume_set = round2(clamp01(v));
+      if (a.is_volume_muted !== undefined) out.volume_mute = !!a.is_volume_muted;
+      out.speaker_track = String(a.media_title || '');
+      out.speaker_artist = String(a.media_artist || '');
+      break;
+    }
     default:
       break; // Ereignisse (event), Tasten, Szenen, Skripte und Kameras haben keinen Wert
   }
@@ -300,7 +359,7 @@ function readCapabilities(state) {
  * Welche Home-Assistant-Aktion gehört zu einer Eingabe in Homey?
  * Rückgabe: { domain, action, data } oder null (nur Anzeige, kein Schalten).
  */
-function commandFor(entityId, capability, value) {
+function commandFor(entityId, capability, value, current = {}) {
   const domain = domainOf(entityId);
   const target = { entity_id: entityId };
 
@@ -311,6 +370,15 @@ function commandFor(entityId, capability, value) {
         const v = clamp01(Number(value));
         if (v <= 0) return { domain, action: 'turn_off', data: target };
         return { domain, action: 'turn_on', data: { ...target, brightness_pct: Math.max(1, Math.round(v * 100)) } };
+      }
+      if (capability === 'light_hue' || capability === 'light_saturation') {
+        const hue = capability === 'light_hue' ? Number(value) : Number(current.light_hue || 0);
+        const sat = capability === 'light_saturation' ? Number(value) : Number(current.light_saturation === undefined || current.light_saturation === null ? 1 : current.light_saturation);
+        return { domain, action: 'turn_on', data: { ...target, hs_color: [Math.round(clamp01(hue) * 360), Math.round(clamp01(sat) * 100)] } };
+      }
+      if (capability === 'light_temperature') {
+        const [lo, hi] = kelvinRange(current.attributes);
+        return { domain, action: 'turn_on', data: { ...target, color_temp_kelvin: Math.round(hi - clamp01(Number(value)) * (hi - lo)) } };
       }
       return null;
     case 'switch':
@@ -336,6 +404,7 @@ function commandFor(entityId, capability, value) {
       if (capability === 'button') return { domain, action: 'press', data: target };
       return null;
     case 'climate':
+      if (capability === 'ha_mode') return { domain, action: 'set_hvac_mode', data: { ...target, hvac_mode: String(value) } };
       if (capability === 'target_temperature') return { domain, action: 'set_temperature', data: { ...target, temperature: Number(value) } };
       return null;
     case 'scene':
@@ -354,6 +423,16 @@ function commandFor(entityId, capability, value) {
     case 'number':
       if (capability === 'ha_number') return { domain, action: 'set_value', data: { ...target, value: Number(value) } };
       return null;
+    case 'media_player': {
+      const act = (action, extra) => ({ domain, action, data: { ...target, ...extra } });
+      if (capability === 'onoff') return act(value ? 'turn_on' : 'turn_off');
+      if (capability === 'speaker_playing') return act(value ? 'media_play' : 'media_pause');
+      if (capability === 'speaker_next') return act('media_next_track');
+      if (capability === 'speaker_prev') return act('media_previous_track');
+      if (capability === 'volume_set') return act('volume_set', { volume_level: clamp01(Number(value)) });
+      if (capability === 'volume_mute') return act('volume_mute', { is_volume_muted: !!value });
+      return null;
+    }
     case 'fan':
       if (capability === 'onoff') return { domain, action: value ? 'turn_on' : 'turn_off', data: target };
       if (capability === 'dim') {

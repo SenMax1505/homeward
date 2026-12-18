@@ -105,7 +105,11 @@ class EntityDevice extends Homey.Device {
   }
 
   async _send(capability, value) {
-    const command = commandFor(this.entityId, capability, value);
+    const has = (c) => (this.hasCapability && this.hasCapability(c) ? this.getCapabilityValue(c) : undefined);
+    const command = commandFor(this.entityId, capability, value, {
+      light_hue: has('light_hue'), light_saturation: has('light_saturation'),
+      attributes: (this._lastState && this._lastState.attributes) || {},
+    });
     if (!command) throw new Error('Nur Anzeige: dieses Gerät lässt sich in Homey nicht schalten.');
     const client = this.homey.app.getClient(this.source);
     if (!client) throw new Error('Home Assistant ist in der App noch nicht eingerichtet.');
