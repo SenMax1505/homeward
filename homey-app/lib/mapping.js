@@ -18,6 +18,7 @@ const DRIVER_FOR_DOMAIN = {
   alarm_control_panel: 'alarm',
   event: 'sensor', // zum Beispiel UniFi-Klingel und Zutrittsereignisse
   vacuum: 'vacuum',
+  lawn_mower: 'vacuum', // Mähroboter: gleiche Bedienung wie der Saugroboter
   scene: 'button',
   script: 'button',
   input_button: 'button',
@@ -161,6 +162,7 @@ function describe(state) {
       // Ereignis (Klingel, Zugriff): in Homey ein kurzer Alarm-Impuls, den ein Flow auswerten kann
       base.capabilities = ['alarm_generic'];
       return base;
+    case 'lawn_mower':
     case 'vacuum':
       base.capabilities = ['vacuumcleaner_state'];
       return base;
@@ -262,6 +264,13 @@ function readCapabilities(state) {
       else if (s === 'armed_home' || s === 'armed_night' || s === 'armed_vacation' || s === 'armed_custom_bypass') out.homealarm_state = 'partially_armed';
       break;
     }
+    case 'lawn_mower': {
+      if (s === 'mowing') out.vacuumcleaner_state = 'cleaning';
+      else if (s === 'docked') out.vacuumcleaner_state = 'docked';
+      else if (s === 'returning') out.vacuumcleaner_state = 'charging';
+      else if (s === 'paused' || s === 'error') out.vacuumcleaner_state = 'stopped';
+      break;
+    }
     case 'vacuum': {
       if (s === 'cleaning') out.vacuumcleaner_state = 'cleaning';
       else if (s === 'docked') out.vacuumcleaner_state = 'docked';
@@ -355,6 +364,12 @@ function commandFor(entityId, capability, value) {
       return null;
     case 'valve':
       if (capability === 'onoff') return { domain, action: value ? 'open_valve' : 'close_valve', data: target };
+      return null;
+    case 'lawn_mower':
+      if (capability !== 'vacuumcleaner_state') return null;
+      if (value === 'cleaning' || value === 'spot_cleaning') return { domain, action: 'start_mowing', data: target };
+      if (value === 'docked' || value === 'charging') return { domain, action: 'dock', data: target };
+      if (value === 'stopped') return { domain, action: 'pause', data: target };
       return null;
     case 'vacuum':
       if (capability !== 'vacuumcleaner_state') return null;

@@ -23,6 +23,7 @@ const ALLOWED_ACTIONS = new Set([
   'button.press',
   'climate.set_temperature',
   'vacuum.start', 'vacuum.stop', 'vacuum.return_to_base',
+  'lawn_mower.start_mowing', 'lawn_mower.pause', 'lawn_mower.dock',
   'scene.turn_on', 'script.turn_on', 'input_button.press',
   'input_boolean.turn_on', 'input_boolean.turn_off',
   'fan.turn_on', 'fan.turn_off', 'fan.set_percentage',
