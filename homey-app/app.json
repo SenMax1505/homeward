@@ -712,6 +712,216 @@
             }
           }
         ]
+      },
+      {
+        "id": "alarm_started",
+        "title": {
+          "en": "An alarm was detected",
+          "de": "Ein Alarm wurde erkannt"
+        },
+        "titleFormatted": {
+          "en": "Alarm detected: [[kind]]",
+          "de": "Alarm erkannt: [[kind]]"
+        },
+        "args": [
+          {
+            "name": "kind",
+            "type": "dropdown",
+            "title": {
+              "en": "Kind",
+              "de": "Art"
+            },
+            "values": [
+              {
+                "id": "any",
+                "title": {
+                  "en": "Any",
+                  "de": "Jeder"
+                }
+              },
+              {
+                "id": "burglary",
+                "title": {
+                  "en": "Burglary",
+                  "de": "Einbruch"
+                }
+              },
+              {
+                "id": "fire",
+                "title": {
+                  "en": "Fire",
+                  "de": "Feuer"
+                }
+              },
+              {
+                "id": "gas",
+                "title": {
+                  "en": "Gas",
+                  "de": "Gas"
+                }
+              },
+              {
+                "id": "co",
+                "title": {
+                  "en": "Carbon monoxide",
+                  "de": "Kohlenmonoxid"
+                }
+              },
+              {
+                "id": "water",
+                "title": {
+                  "en": "Water",
+                  "de": "Wasser"
+                }
+              },
+              {
+                "id": "tamper",
+                "title": {
+                  "en": "Tamper",
+                  "de": "Sabotage"
+                }
+              },
+              {
+                "id": "safety",
+                "title": {
+                  "en": "Hazard",
+                  "de": "Gefahr"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "type",
+            "type": "string",
+            "title": {
+              "en": "Kind of alarm",
+              "de": "Alarmart"
+            },
+            "example": {
+              "en": "Fire",
+              "de": "Feuer"
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Triggered by",
+              "de": "Ausgelöst von"
+            },
+            "example": {
+              "en": "Smoke detector kitchen",
+              "de": "Rauchmelder Küche"
+            }
+          }
+        ]
+      },
+      {
+        "id": "alarm_ended",
+        "title": {
+          "en": "An alarm ended",
+          "de": "Ein Alarm ist vorbei"
+        },
+        "titleFormatted": {
+          "en": "Alarm ended: [[kind]]",
+          "de": "Alarm vorbei: [[kind]]"
+        },
+        "args": [
+          {
+            "name": "kind",
+            "type": "dropdown",
+            "title": {
+              "en": "Kind",
+              "de": "Art"
+            },
+            "values": [
+              {
+                "id": "any",
+                "title": {
+                  "en": "Any",
+                  "de": "Jeder"
+                }
+              },
+              {
+                "id": "burglary",
+                "title": {
+                  "en": "Burglary",
+                  "de": "Einbruch"
+                }
+              },
+              {
+                "id": "fire",
+                "title": {
+                  "en": "Fire",
+                  "de": "Feuer"
+                }
+              },
+              {
+                "id": "gas",
+                "title": {
+                  "en": "Gas",
+                  "de": "Gas"
+                }
+              },
+              {
+                "id": "co",
+                "title": {
+                  "en": "Carbon monoxide",
+                  "de": "Kohlenmonoxid"
+                }
+              },
+              {
+                "id": "water",
+                "title": {
+                  "en": "Water",
+                  "de": "Wasser"
+                }
+              },
+              {
+                "id": "tamper",
+                "title": {
+                  "en": "Tamper",
+                  "de": "Sabotage"
+                }
+              },
+              {
+                "id": "safety",
+                "title": {
+                  "en": "Hazard",
+                  "de": "Gefahr"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "type",
+            "type": "string",
+            "title": {
+              "en": "Kind of alarm",
+              "de": "Alarmart"
+            },
+            "example": {
+              "en": "Fire",
+              "de": "Feuer"
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Triggered by",
+              "de": "Ausgelöst von"
+            },
+            "example": {
+              "en": "Smoke detector kitchen",
+              "de": "Rauchmelder Küche"
+            }
+          }
+        ]
       }
     ],
     "actions": [
@@ -955,6 +1165,94 @@
             }
           }
         ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "alarm_active",
+        "title": {
+          "en": "An alarm is !{{active|not active}}",
+          "de": "Ein Alarm ist !{{aktiv|nicht aktiv}}"
+        },
+        "titleFormatted": {
+          "en": "Alarm [[kind]] is !{{active|not active}}",
+          "de": "Alarm [[kind]] ist !{{aktiv|nicht aktiv}}"
+        },
+        "args": [
+          {
+            "name": "kind",
+            "type": "dropdown",
+            "title": {
+              "en": "Kind",
+              "de": "Art"
+            },
+            "values": [
+              {
+                "id": "any",
+                "title": {
+                  "en": "Any",
+                  "de": "Jeder"
+                }
+              },
+              {
+                "id": "burglary",
+                "title": {
+                  "en": "Burglary",
+                  "de": "Einbruch"
+                }
+              },
+              {
+                "id": "fire",
+                "title": {
+                  "en": "Fire",
+                  "de": "Feuer"
+                }
+              },
+              {
+                "id": "gas",
+                "title": {
+                  "en": "Gas",
+                  "de": "Gas"
+                }
+              },
+              {
+                "id": "co",
+                "title": {
+                  "en": "Carbon monoxide",
+                  "de": "Kohlenmonoxid"
+                }
+              },
+              {
+                "id": "water",
+                "title": {
+                  "en": "Water",
+                  "de": "Wasser"
+                }
+              },
+              {
+                "id": "tamper",
+                "title": {
+                  "en": "Tamper",
+                  "de": "Sabotage"
+                }
+              },
+              {
+                "id": "safety",
+                "title": {
+                  "en": "Hazard",
+                  "de": "Gefahr"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "openings_open",
+        "title": {
+          "en": "A window or door is !{{open|not open}}",
+          "de": "Ein Fenster oder eine Tür ist !{{offen|nicht offen}}"
+        }
       }
     ]
   }

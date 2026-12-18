@@ -4,6 +4,7 @@ const Homey = require('homey');
 const { HaClient } = require('./lib/ha-client');
 const { HaLink } = require('./lib/link');
 const { ChangeWatcher } = require('./lib/changes');
+const { AlarmTracker, activeAlarms, openings } = require('./lib/alarms');
 
 const WATCHED = ['ha_url', 'ha_token', 'house_url', 'house_token', 'poll_seconds'];
 /* Zwei Quellen: 'own' = Home Assistant der eigenen Wohnung, 'house' = gemeinsamer Home Assistant des Hauses. */
@@ -38,6 +39,7 @@ class HassBridgeApp extends Homey.App {
 
     if (this.homey.flow && this.homey.flow.getTriggerCard) await this.setupChangeCard();
     if (this.homey.flow && this.homey.flow.getActionCard) this.setupTimerCard();
+    if (this.homey.flow && this.homey.flow.getConditionCard) await this.setupAlarmCards();
     if (this.homey.flow && this.homey.flow.getActionCard) {
       this.homey.flow.getActionCard('ha_notify').registerRunListener(async (args) => {
         await this.ownClient().notify(args);
@@ -125,7 +127,45 @@ class HassBridgeApp extends Homey.App {
     });
   }
 
+  /** Alarme: nur lesen. Abgefragt wird erst, wenn ein Ablauf die Karten benutzt. */
+  async setupAlarmCards() {
+    const match = (args, alarm) => args.kind === 'any' || args.kind === alarm.kind;
+    const cards = ['alarm_started', 'alarm_ended'].map((id) => this.homey.flow.getTriggerCard(id));
+    for (const card of cards) card.registerRunListener(async (args, state) => match(args, state));
+    this.homey.flow.getConditionCard('alarm_active').registerRunListener(
+      async (args) => activeAlarms(await this.ownClient().getStates()).some((a) => match(args, a)));
+    this.homey.flow.getConditionCard('openings_open').registerRunListener(
+      async () => openings(await this.ownClient().getStates()).length > 0);
+
+    let tracker = new AlarmTracker();
+    let used = false;
+    let busy = false;
+    const refresh = async () => {
+      const rows = await Promise.all(cards.map((c) => c.getArgumentValues()));
+      used = rows.some((r) => r.length > 0);
+      if (!used) tracker = new AlarmTracker();
+    };
+    const poll = async () => {
+      if (!used || busy) return;
+      busy = true;
+      try {
+        const { started, ended } = tracker.update(await this.ownClient().getStates());
+        for (const [card, list] of [[cards[0], started], [cards[1], ended]]) {
+          for (const a of list) await card.trigger({ type: a.type, name: a.name }, { kind: a.kind });
+        }
+      } catch (e) {
+        this.log('Alarm-Abfrage: ' + e.message);
+      } finally {
+        busy = false;
+      }
+    };
+    for (const card of cards) card.on('update', () => refresh().catch((e) => this.log(e.message)));
+    await refresh().catch((e) => this.log(e.message));
+    this._alarmTimer = this.homey.setInterval(poll, 5000);
+  }
+
   async onUninit() {
+    if (this._alarmTimer) this.homey.clearInterval(this._alarmTimer);
     for (const l of Object.values(this.links || {})) l.stop();
   }
 
