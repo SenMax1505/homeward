@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../ui.css"><script src="../ui.js"></script></head><body>
+<div id="app"></div><p id="msg" role="alert"></p><div id="veil"><div id="dialog" role="dialog" aria-modal="true"></div></div>
+<script>
+function onHomeyReady(Homey) {
+  let data = { heat: { areas: {}, combinations: [] }, timers: { devices: [], plans: [] } };
+  const DAY = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  async function change(part, service, payload) {
+    $('msg').textContent = '';
+    try { data = await Homey.api('POST', '/change', { part, service, data: payload }); return true; }
+    catch (err) { $('msg').textContent = err.message || String(err); return false; }
+  }
+  const back = { back: main };
+  const device = (e) => (data.timers.devices.find((d) => d.entity === e) || {}).name || e;
+  function main() {
+    const combos = el('div', 'chips');
+    combos.append(...data.heat.combinations.map((c) => button('Alles auf ' + nice(c), () => change('heat', 'combine', { name: c }).then((ok) => ok && main()), 'chip', 'check')));
+    screen('Pläne', { add: { title: 'Neuer Plan', fn: choose } },
+      el('h3', '', 'Heizung'),
+      ...Object.entries(data.heat.areas).map(([k, a]) => card(nice(k), a.selected === 'aus' ? 'Aus' : 'Plan ' + nice(a.selected), { cls: 'orange', icon: 'heat', fn: () => area(k) })),
+      combos,
+      el('h3', '', 'Zeitpläne'),
+      ...(data.timers.plans.length ? data.timers.plans.map((p) => card(device(p.entity), p.start + ', ' + p.minutes + ' Minuten, ' + (p.days.length === 7 ? 'täglich' : p.days.map((i) => DAY[i]).join(' ')), { cls: 'green', icon: 'drop', fn: () => timer(p) })) : [el('p', 'empty', 'Noch keine Zeitpläne.')]));
+  }
+  function choose() {
+    screen('Neuer Plan', back, card('Zeitplan', 'Etwas zu festen Zeiten laufen lassen', { cls: 'green', icon: 'drop', fn: () => timer(null) }),
+      ...Object.keys(data.heat.areas).map((k) => card('Heizplan ' + nice(k), 'Als Kopie anlegen und anpassen', { cls: 'orange', icon: 'heat', fn: () => newHeat(k) })));
+  }
+  function newHeat(k) {
+    const a = data.heat.areas[k], name = field('Name'), base = field('Kopie von', null, 'select');
+    base.input.append(...Object.keys(a.plans).map((n) => new Option(nice(n), n)));
+    screen('Neuer Heizplan ' + nice(k), back, ...name.nodes, ...base.nodes, button('Speichern', async () => {
+      if (await change('heat', 'new_plan', { area: k, name: name.input.value, based_on: base.input.value })) area(k);
+    }, 'btn primary', 'check'));
+  }
+  function area(k) {
+    const a = data.heat.areas[k];
+    screen(nice(k), { back: main, add: { title: 'Neuer Heizplan', fn: () => newHeat(k) } },
+      ...Object.keys(a.plans).map((n) => card(nice(n), a.selected === n ? 'Läuft gerade' : 'Antippen zum Bearbeiten', { cls: a.selected === n ? 'orange' : '', icon: 'heat', fn: () => heatPlan(k, n) })),
+      a.selected === 'aus' ? el('p', 'empty', 'Dieser Bereich wird gerade nicht gesteuert.') : button('Bereich ausschalten', () => change('heat', 'select', { area: k, plan: 'aus' }).then((ok) => ok && area(k))));
+  }
+  function heatPlan(k, n) {
+    const a = data.heat.areas[k];
+    const editors = a.rooms.filter((r) => a.plans[n][r]).map((room) => {
+      const days = a.plans[n][room], same = JSON.stringify(days.werktag) === JSON.stringify(days.wochenende);
+      const lists = (same ? ['werktag'] : ['werktag', 'wochenende']).map((d) => {
+        const rows = days[d].map((p) => [p[0], p[1]]), box = el('div');
+        const draw = () => box.replaceChildren(...rows.map((r, i) => {
+          const line = el('div', 'times'), t = el('input'), v = el('input');
+          t.type = 'time'; t.value = r[0]; t.setAttribute('aria-label', 'Uhrzeit'); t.onchange = () => { r[0] = t.value; };
+          v.type = 'number'; v.min = 5; v.max = 30; v.step = 0.5; v.value = r[1]; v.setAttribute('aria-label', 'Temperatur'); v.onchange = () => { r[1] = Number(v.value); };
+          line.append(t, v, el('span', '', '°C'), button('', () => { rows.splice(i, 1); draw(); }, 'round', 'minus', 'Zeit entfernen'));
+          return line;
+        }), button('Zeit dazu', () => { rows.push(['12:00', 20]); draw(); }, 'chip', 'plus'));
+        draw();
+        return { rows, nodes: [el('h3', '', nice(room) + (same ? ', jeden Tag' : d === 'werktag' ? ', Montag bis Freitag' : ', Wochenende')), box] };
+      });
+      return { room, same, lists };
+    });
+    screen(nice(n), { back: () => area(k) },
+      ...(a.selected === n ? [] : [button('Diesen Plan verwenden', () => change('heat', 'select', { area: k, plan: n }).then((ok) => ok && area(k)), 'btn', 'check')]),
+      ...editors.flatMap((e) => e.lists.flatMap((l) => l.nodes)),
+      button('Speichern', async () => {
+        for (const e of editors) {
+          const points = e.same ? e.lists[0].rows : { werktag: e.lists[0].rows, wochenende: e.lists[1].rows };
+          if (!await change('heat', 'set_room', { area: k, plan: n, room: e.room, points })) return;
+        }
+        area(k);
+      }, 'btn primary', 'check'),
+      button('Plan löschen', () => sure('Bist du sicher, dass du den Plan ' + nice(n) + ' löschen willst?', 'Ja, löschen', async () => { if (await change('heat', 'delete_plan', { area: k, plan: n })) area(k); }), 'btn danger', 'trash'));
+  }
+  function timer(p) {
+    const dev = field('Was', null, 'select'), start = field('Beginn', p ? p.start : '07:00', 'time'), minutes = field('Wie viele Minuten', p ? p.minutes : 20, 'number');
+    dev.input.append(...data.timers.devices.map((d) => new Option(d.name, d.entity)));
+    if (p) dev.input.value = p.entity;
+    const days = new Set(p ? p.days : [0, 1, 2, 3, 4, 5, 6]);
+    screen(p ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan', back, ...dev.nodes, ...start.nodes, ...minutes.nodes, el('label', '', 'Tage'), chips([0, 1, 2, 3, 4, 5, 6], days, (i) => DAY[i]),
+      button('Speichern', async () => {
+        if (!days.size) { $('msg').textContent = 'Bitte mindestens einen Tag wählen.'; return; }
+        if (await change('timers', 'save_plan', { entity: dev.input.value, start: start.input.value, minutes: Number(minutes.input.value), days: [...days], id: p ? p.id : null })) main();
+      }, 'btn primary', 'check'),
+      ...(p ? [button('Zeitplan löschen', () => sure('Bist du sicher, dass du diesen Zeitplan löschen willst?', 'Ja, löschen', async () => { if (await change('timers', 'delete_plan', { id: p.id })) main(); }), 'btn danger', 'trash')] : []));
+  }
+  (async () => { try { data = await Homey.api('GET', '/list', {}); main(); } catch (err) { $('msg').textContent = err.message || String(err); } Homey.ready(); })();
+}
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../ui.css"><script src="../ui.js"></script></head><body>
+<div id="app"></div><p id="msg" role="alert"></p><div id="veil"><div id="dialog" role="dialog" aria-modal="true"></div></div>
+<script>
+function onHomeyReady(Homey) {
+  let data = { persons: [], guests: [], doors: [], log: [] };
+  async function change(service, payload) {
+    $('msg').textContent = '';
+    try { data = await Homey.api('POST', '/change', { service, data: payload }); return data.result || {}; }
+    catch (err) { $('msg').textContent = err.message || String(err); return null; }
+  }
+  const back = { back: main };
+  function main() {
+    const people = el('div', 'people');
+    for (const p of data.persons) {
+      const b = button('', () => (p.own === false ? foreign(p) : form(p)), 'person', null, p.name);
+      b.append(avatar(p.name), el('span', '', p.first || p.name.split(' ')[0])); people.append(b);
+    }
+    const rows = [];
+    let day = '';
+    for (const r of data.log) {
+      if (dayName(r.time) !== day) { day = dayName(r.time); rows.push(el('h3', '', day)); }
+      rows.push(card(r.who, [clock(r.time), r.door, r.how, r.ok ? '' : 'abgewiesen'].filter(Boolean).join(', '), { cls: r.ok ? 'soft-green' : 'soft-red', avatar: avatar(r.who) }));
+    }
+    screen('Zutritt', { add: { title: 'Neue Person', fn: () => form(null) } }, people,
+      ...data.guests.map((g) => card(g.name + ' (Gast)', g.end ? 'Code gilt bis ' + dayName(g.end * 1000) + ' ' + clock(g.end * 1000) : '', { cls: 'yellow', icon: 'key', fn: () => guest(g) })),
+      button('Gast-Code erstellen', guestForm, 'btn', 'key'),
+      ...(rows.length ? rows : [el('p', 'empty', 'In den letzten 7 Tagen kam niemand.')]));
+  }
+  function foreign(p) { screen(p.name, back, el('p', 'empty', 'Diese Person wurde in UniFi angelegt. Bearbeiten und löschen geht dort.')); }
+  function code(title, pin, name) { screen(title, {}, el('p', 'empty', 'Code für ' + name + '. Er wird nur jetzt angezeigt.'), el('div', 'code', pin), button('Fertig', main, 'btn primary', 'check')); }
+  function form(p) {
+    const first = field('Vorname', p && (p.first || p.name)), last = field('Nachname', p && p.last);
+    const chosen = new Set((p && p.doors) || []);
+    const save = button('Speichern', async () => {
+      save.disabled = true;
+      const body = { first_name: first.input.value, last_name: last.input.value, doors: [...chosen] };
+      const ok = await change(p ? 'update_person' : 'create_person', p ? { id: p.id, ...body } : body);
+      save.disabled = false;
+      if (ok) main();
+    }, 'btn primary', 'check');
+    screen(p ? 'Person bearbeiten' : 'Neue Person', back, ...first.nodes, ...last.nodes, el('label', '', 'Darf durch diese Türen'), chips(data.doors, chosen), save,
+      ...(p ? [
+        button('Neue PIN erzeugen', async () => { const r = await change('set_pin', { id: p.id }); if (r && r.pin) code('Neue PIN', r.pin, p.name); }, 'btn', 'key'),
+        button('Person löschen', () => sure('Bist du sicher, dass du ' + p.name + ' löschen willst?', 'Ja, löschen', async () => { if (await change('remove_person', { id: p.id })) main(); }), 'btn danger', 'trash'),
+      ] : []));
+  }
+  function guestForm() {
+    const name = field('Name des Gastes'), hours = field('Wie viele Stunden', 6, 'number'), chosen = new Set();
+    screen('Neuer Gast', back, ...name.nodes, ...hours.nodes, el('label', '', 'Darf durch diese Türen'), chips(data.doors, chosen),
+      button('Code erzeugen', async () => { const r = await change('create_guest', { name: name.input.value, doors: [...chosen], hours: Number(hours.input.value) }); if (r) code('Gast-Code', r.pin, name.input.value); }, 'btn primary', 'check'));
+  }
+  function guest(g) {
+    screen(g.name, back, button('Gast-Code löschen', () => sure('Bist du sicher, dass du den Code von ' + g.name + ' löschen willst?', 'Ja, löschen', async () => { if (await change('revoke_guest', { id: g.id })) main(); }), 'btn danger', 'trash'));
+  }
+  (async () => { try { data = await Homey.api('GET', '/list', {}); main(); } catch (err) { $('msg').textContent = err.message || String(err); } Homey.ready(); })();
+}
+</script></body></html>

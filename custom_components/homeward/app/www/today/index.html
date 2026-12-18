@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../ui.css"><script src="../ui.js"></script></head><body>
+<div id="app"></div><p id="msg" role="alert"></p><div id="veil"><div id="dialog" role="dialog" aria-modal="true"></div></div>
+<script>
+function onHomeyReady(Homey) {
+  function draw(d) {
+    const hour = new Date().getHours();
+    const cards = [];
+    const last = d.log[0];
+    if (last) cards.push(card(last.who + (last.ok ? ' ist gekommen' : ' wurde abgewiesen'), [dayName(last.time) + ' ' + clock(last.time), last.door, last.how].filter(Boolean).join(', '), { cls: last.ok ? 'violet' : 'red', icon: 'door', fn: () => Homey.open('access') }));
+    for (const h of d.heat) cards.push(card(nice(h.area) + (h.temp === null ? ' aus' : ' ' + h.temp + ' Grad'), h.next ? 'ab ' + h.next[0] + ' dann ' + h.next[1] + ' Grad' : 'Kein Heizplan aktiv', { cls: 'orange', icon: 'heat', fn: () => Homey.open('plans') }));
+    if (d.timer) cards.push(card(d.timer.name, d.timer.when, { cls: 'green', icon: 'drop', fn: () => Homey.open('plans') }));
+    cards.push(d.alarms.length ? card('Alarm', d.alarms.join(', '), { cls: 'red', icon: 'bell' })
+      : card('Alles ruhig', d.open.length ? 'Offen: ' + d.open.join(', ') : 'Kein Alarm, Fenster zu', { cls: 'blue', icon: 'shield' }));
+    for (const g of d.guests) cards.push(card(g.name + ' ist eingeladen', g.end ? 'Code gilt bis ' + dayName(g.end * 1000) + ' ' + clock(g.end * 1000) : '', { cls: 'yellow', icon: 'users', fn: () => Homey.open('access') }));
+    screen(hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Hallo' : 'Guten Abend', {}, ...cards);
+  }
+  (async () => { try { draw(await Homey.api('GET', '/today', {})); } catch (err) { $('msg').textContent = err.message || String(err); } Homey.ready(); })();
+}
+</script></body></html>
