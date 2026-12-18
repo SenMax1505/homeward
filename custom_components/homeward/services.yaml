@@ -31,3 +31,30 @@ list_guests:
 revoke_guest:
   name: Gäste-Code löschen
   description: Löscht einen selbst angelegten Gast (Dienst homeward_access.revoke_guest).
+create_person:
+  name: Person anlegen
+  description: Homeward Zugänge (Dienst homeward_access.create_person), nur für eigene Personen und Türen.
+list_persons:
+  name: Eigene Personen anzeigen
+  description: Homeward Zugänge (Dienst homeward_access.list_persons), nur für eigene Personen und Türen.
+set_doors:
+  name: Türen einer Person ändern
+  description: Homeward Zugänge (Dienst homeward_access.set_doors), nur für eigene Personen und Türen.
+set_pin:
+  name: PIN-Code vergeben
+  description: Homeward Zugänge (Dienst homeward_access.set_pin), nur für eigene Personen und Türen.
+start_card:
+  name: NFC-Karte: Leser starten
+  description: Homeward Zugänge (Dienst homeward_access.start_card), nur für eigene Personen und Türen.
+finish_card:
+  name: NFC-Karte zuweisen
+  description: Homeward Zugänge (Dienst homeward_access.finish_card), nur für eigene Personen und Türen.
+remove_person:
+  name: Person sperren
+  description: Homeward Zugänge (Dienst homeward_access.remove_person), nur für eigene Personen und Türen.
+history:
+  name: Zutrittsverlauf
+  description: Homeward Zugänge (Dienst homeward_access.history), nur für eigene Personen und Türen.
+invite_phone:
+  name: Handy als Schlüssel einladen
+  description: Schickt einer eigenen Person die Einladung in die UniFi-Identity-App (homeward_access.invite_phone).

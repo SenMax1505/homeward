@@ -129,6 +129,16 @@ class HaClient {
     return guest;
   }
 
+  /** Personen und Verlauf über Homeward Zugänge; nur diese Dienste, die Grenzen prüft Home Assistant. */
+  async access(service, data) {
+    if (!['create_person', 'list_persons', 'set_pin', 'history', 'invite_phone'].includes(service)) throw new HaError('Aktion nicht erlaubt: ' + service);
+    const path = '/api/services/homeward_access/' + service;
+    if (service === 'invite_phone') return this._request('POST', path, data || {});
+    const res = await this._request('POST', path + '?return_response', data || {});
+    if (!res || !res.service_response) throw new HaError('Keine Antwort. Ist der Teil "access" in Home Assistant eingerichtet?');
+    return res.service_response;
+  }
+
   async callAction(domain, action, data) {
     const key = domain + '.' + action;
     if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);

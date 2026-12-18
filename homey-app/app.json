@@ -501,6 +501,20 @@
           "path": "/talk"
         }
       }
+    },
+    "access_log": {
+      "id": "access_log",
+      "name": {
+        "en": "Access log",
+        "de": "Zutrittsverlauf"
+      },
+      "height": 320,
+      "api": {
+        "history": {
+          "method": "GET",
+          "path": "/history"
+        }
+      }
     }
   },
   "flow": {
@@ -597,6 +611,107 @@
             "example": {
               "en": "67203419",
               "de": "67203419"
+            }
+          }
+        ]
+      },
+      {
+        "id": "person_create",
+        "title": {
+          "en": "Add a person",
+          "de": "Person anlegen"
+        },
+        "titleFormatted": {
+          "en": "Add [[first_name]] [[last_name]] with access to [[doors]]",
+          "de": "[[first_name]] [[last_name]] anlegen mit Zutritt zu [[doors]]"
+        },
+        "args": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "title": {
+              "en": "First name",
+              "de": "Vorname"
+            }
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "title": {
+              "en": "Last name",
+              "de": "Nachname"
+            }
+          },
+          {
+            "name": "doors",
+            "type": "text",
+            "title": {
+              "en": "Doors, separated by commas",
+              "de": "Türen, mit Komma getrennt"
+            }
+          }
+        ]
+      },
+      {
+        "id": "person_pin",
+        "title": {
+          "en": "New PIN for a person",
+          "de": "Neuer PIN-Code für eine Person"
+        },
+        "titleFormatted": {
+          "en": "New PIN for [[name]]",
+          "de": "Neuer PIN-Code für [[name]]"
+        },
+        "args": [
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Full name",
+              "de": "Vor- und Nachname"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "code",
+            "type": "string",
+            "title": {
+              "en": "Code",
+              "de": "Code"
+            },
+            "example": {
+              "en": "67203419",
+              "de": "67203419"
+            }
+          }
+        ]
+      },
+      {
+        "id": "person_phone",
+        "title": {
+          "en": "Invite a phone as key",
+          "de": "Handy als Schlüssel einladen"
+        },
+        "titleFormatted": {
+          "en": "Send [[name]] an invitation to [[email]]",
+          "de": "Einladung für [[name]] an [[email]] schicken"
+        },
+        "args": [
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Full name",
+              "de": "Vor- und Nachname"
+            }
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "title": {
+              "en": "Email",
+              "de": "E-Mail"
             }
           }
         ]

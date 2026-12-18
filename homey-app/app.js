@@ -30,6 +30,9 @@ class HassBridgeApp extends Homey.App {
 
     if (this.homey.flow && this.homey.flow.getActionCard) {
       this.homey.flow.getActionCard('guest_code').registerRunListener((args) => this.createGuestCode(args));
+      this.homey.flow.getActionCard('person_create').registerRunListener((args) => this.createPerson(args));
+      this.homey.flow.getActionCard('person_phone').registerRunListener((args) => this.invitePhone(args));
+      this.homey.flow.getActionCard('person_pin').registerRunListener((args) => this.createPersonPin(args));
     }
 
     this.log('Homeward gestartet');
@@ -41,6 +44,38 @@ class HassBridgeApp extends Homey.App {
     if (!client) throw new Error('Home Assistant ist noch nicht eingerichtet.');
     const guest = await client.createGuest(args);
     return { code: guest.pin };
+  }
+
+  ownClient() {
+    const client = this.getClient('own');
+    if (!client) throw new Error('Home Assistant ist noch nicht eingerichtet.');
+    return client;
+  }
+
+  async createPerson(args) {
+    await this.ownClient().access('create_person', { first_name: args.first_name, last_name: args.last_name, doors: args.doors });
+    return true;
+  }
+
+  async findOwnPerson(name) {
+    const wanted = String(name || '').trim().toLowerCase();
+    const { persons } = await this.ownClient().access('list_persons');
+    const found = persons.filter((p) => String(p.name).toLowerCase() === wanted);
+    if (found.length !== 1) throw new Error(found.length ? 'Mehrere Personen mit diesem Namen.' : 'Diese Person habt ihr nicht angelegt.');
+    return found[0];
+  }
+
+  async invitePhone(args) {
+    const person = await this.findOwnPerson(args.name);
+    await this.ownClient().access('invite_phone', { id: person.id, email: args.email });
+    return true;
+  }
+
+  /** Neuer PIN-Code für eine selbst angelegte Person, gesucht nach dem Namen. */
+  async createPersonPin(args) {
+    const person = await this.findOwnPerson(args.name);
+    const { pin } = await this.ownClient().access('set_pin', { id: person.id });
+    return { code: pin };
   }
 
   async onUninit() {

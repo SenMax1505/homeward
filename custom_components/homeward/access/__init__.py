@@ -19,6 +19,7 @@ import logging
 from typing import Any, Dict
 
 from .guests import AccessError, Guests
+from .people import People
 
 DOMAIN = "homeward_access"
 _LOGGER = logging.getLogger(__name__)
@@ -61,7 +62,7 @@ async def async_setup(hass, config) -> bool:
             raise AccessError("UniFi Access lehnt ab (%s)" % ((data or {}).get("code") or res.status))
         return data.get("data")
 
-    guests = Guests(request, rt["owner"], rt["doors"], rt["max_hours"])
+    guests = People(request, rt["owner"], rt["doors"], rt["max_hours"])
 
     async def guarded(coro):
         try:
@@ -81,6 +82,42 @@ async def async_setup(hass, config) -> bool:
     async def revoke_guest(call):
         await guarded(guests.revoke(call.data.get("id")))
 
+    def door_list(value):
+        return value.split(",") if isinstance(value, str) else (value or [])
+
+    async def create_person(call):
+        return await guarded(guests.create_person(call.data.get("first_name"), call.data.get("last_name"),
+                                                  door_list(call.data.get("doors"))))
+
+    async def list_persons(call):
+        return {"persons": await guarded(guests.persons())}
+
+    async def set_doors(call):
+        await guarded(guests.set_doors(call.data.get("id"), door_list(call.data.get("doors"))))
+
+    async def set_pin(call):
+        return {"pin": await guarded(guests.set_pin(call.data.get("id")))}
+
+    async def start_card(call):
+        return {"session_id": await guarded(guests.start_card(call.data.get("id"), call.data.get("reader_id")))}
+
+    async def finish_card(call):
+        await guarded(guests.finish_card(call.data.get("id"), call.data.get("session_id")))
+
+    async def invite_phone(call):
+        await guarded(guests.invite_phone(call.data.get("id"), call.data.get("email")))
+
+    async def remove_person(call):
+        await guarded(guests.remove_person(call.data.get("id")))
+
+    async def history(call):
+        return {"entries": await guarded(guests.history(call.data.get("days", 7)))}
+
+    for name, func in (("create_person", create_person), ("list_persons", list_persons), ("set_pin", set_pin),
+                       ("start_card", start_card), ("history", history)):
+        hass.services.async_register(DOMAIN, name, func, supports_response=SupportsResponse.ONLY)
+    for name, func in (("set_doors", set_doors), ("finish_card", finish_card), ("invite_phone", invite_phone), ("remove_person", remove_person)):
+        hass.services.async_register(DOMAIN, name, func)
     hass.services.async_register(DOMAIN, "create_guest", create_guest, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "list_guests", list_guests, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "revoke_guest", revoke_guest)
