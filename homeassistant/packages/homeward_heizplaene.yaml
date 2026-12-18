@@ -1,0 +1,48 @@
+# Homeward Heizpläne je Bereich. PLATZHALTER ersetzen, Bereiche nach Belieben ergänzen (buero, gaenge ...).
+homeward:
+  heatplans:
+    areas:
+      wohnen:
+        rooms: {wohnzimmer: climate.PLATZHALTER_WOHNZIMMER, kueche: climate.PLATZHALTER_KUECHE}
+        plans:
+          normal:
+            alle: [["06:00", 21], ["22:00", 18]]
+          gemuetlich:
+            based_on: normal                       # nur das Geänderte hinschreiben
+            wohnzimmer: [["06:00", 22.5], ["23:00", 19]]
+      schlafen:
+        rooms: {schlafzimmer: climate.PLATZHALTER_SCHLAFZIMMER}
+        plans:
+          normal:
+            schlafzimmer:
+              werktag: [["06:00", 19], ["21:00", 17]]
+              wochenende: [["08:00", 19], ["22:00", 17]]
+          kuehl:
+            alle: [["06:00", 17], ["21:00", 16]]
+    combinations:
+      alltag: {wohnen: normal, schlafen: normal}
+      winter: {wohnen: gemuetlich, schlafen: normal}
+
+# Diese Skripte erscheinen in Apple Home als Schalter (Siri: "Schalte Wohnen gemütlich ein") und in Homey als Taste.
+script:
+  heizplan_wohnen_normal:
+    alias: Wohnen Normal
+    sequence: [{action: homeward_heatplans.select, data: {area: wohnen, plan: normal}}]
+  heizplan_wohnen_gemuetlich:
+    alias: Wohnen Gemütlich
+    sequence: [{action: homeward_heatplans.select, data: {area: wohnen, plan: gemuetlich}}]
+  heizplan_wohnen_aus:
+    alias: Wohnen Plan aus
+    sequence: [{action: homeward_heatplans.select, data: {area: wohnen, plan: aus}}]
+  heizplan_schlafen_normal:
+    alias: Schlafen Normal
+    sequence: [{action: homeward_heatplans.select, data: {area: schlafen, plan: normal}}]
+  heizplan_schlafen_kuehl:
+    alias: Schlafen Kühl
+    sequence: [{action: homeward_heatplans.select, data: {area: schlafen, plan: kuehl}}]
+  heizplan_alltag:
+    alias: Heizen Alltag
+    sequence: [{action: homeward_heatplans.combine, data: {name: alltag}}]
+  heizplan_winter:
+    alias: Heizen Winter
+    sequence: [{action: homeward_heatplans.combine, data: {name: winter}}]

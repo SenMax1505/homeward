@@ -58,3 +58,9 @@ history:
 invite_phone:
   name: Handy als Schlüssel einladen
   description: Schickt einer eigenen Person die Einladung in die UniFi-Identity-App (homeward_access.invite_phone).
+select:
+  name: Heizplan eines Bereichs wählen
+  description: homeward_heatplans.select (area, plan; aus = nicht steuern).
+combine:
+  name: Heizplan-Kombination wählen
+  description: homeward_heatplans.combine (name).
