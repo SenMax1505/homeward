@@ -1,6 +1,6 @@
 {
   "id": "org.homeward.homey",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "platforms": [
@@ -538,6 +538,66 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=sensor"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "guest_code",
+        "title": {
+          "en": "Create a guest code",
+          "de": "Gäste-Code erstellen"
+        },
+        "titleFormatted": {
+          "en": "Create a code for [[name]] at [[doors]] for [[hours]] hours",
+          "de": "Code für [[name]] an [[doors]] für [[hours]] Stunden"
+        },
+        "hint": {
+          "en": "A time limited UniFi Access code for your own doors (needs Homeward access in Home Assistant).",
+          "de": "Zeitlich begrenzter UniFi-Code für eure eigenen Türen (braucht Homeward Zugänge in Home Assistant)."
+        },
+        "args": [
+          {
+            "name": "name",
+            "type": "text",
+            "title": {
+              "en": "Guest or event",
+              "de": "Gast oder Anlass"
+            }
+          },
+          {
+            "name": "doors",
+            "type": "text",
+            "title": {
+              "en": "Doors, separated by commas",
+              "de": "Türen, mit Komma getrennt"
+            }
+          },
+          {
+            "name": "hours",
+            "type": "number",
+            "title": {
+              "en": "Hours",
+              "de": "Stunden"
+            },
+            "min": 1,
+            "max": 24,
+            "step": 1
+          }
+        ],
+        "tokens": [
+          {
+            "name": "code",
+            "type": "string",
+            "title": {
+              "en": "Code",
+              "de": "Code"
+            },
+            "example": {
+              "en": "67203419",
+              "de": "67203419"
+            }
           }
         ]
       }

@@ -28,7 +28,19 @@ class HassBridgeApp extends Homey.App {
       }
     });
 
+    if (this.homey.flow && this.homey.flow.getActionCard) {
+      this.homey.flow.getActionCard('guest_code').registerRunListener((args) => this.createGuestCode(args));
+    }
+
     this.log('Homeward gestartet');
+  }
+
+  /** Flow-Karte: zeitlich begrenzter Code für ausgewählte Türen der eigenen Wohnung. */
+  async createGuestCode(args) {
+    const client = this.getClient('own');
+    if (!client) throw new Error('Home Assistant ist noch nicht eingerichtet.');
+    const guest = await client.createGuest(args);
+    return { code: guest.pin };
   }
 
   async onUninit() {

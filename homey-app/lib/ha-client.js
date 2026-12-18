@@ -117,6 +117,18 @@ class HaClient {
     return this._request('GET', '/api/camera_proxy/' + entityId, undefined, 10 * 1024 * 1024);
   }
 
+  /** Gäste-Code über Homeward Zugänge. Die Grenzen (Türen, Dauer) prüft Home Assistant. */
+  async createGuest({ name, doors, hours }) {
+    const list = String(doors || '').split(',').map((d) => d.trim()).filter(Boolean);
+    const h = Number(hours);
+    if (!String(name || '').trim() || !list.length || !(h > 0)) throw new HaError('Name, Türen und Stunden angeben.');
+    const res = await this._request('POST', '/api/services/homeward_access/create_guest?return_response',
+      { name: String(name).trim(), doors: list, hours: h });
+    const guest = res && res.service_response;
+    if (!guest || !guest.pin) throw new HaError('Kein Code erhalten. Ist der Teil "access" in Home Assistant eingerichtet?');
+    return guest;
+  }
+
   async callAction(domain, action, data) {
     const key = domain + '.' + action;
     if (!ALLOWED_ACTIONS.has(key)) throw new HaError('Aktion nicht erlaubt: ' + key);

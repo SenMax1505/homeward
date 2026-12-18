@@ -1,0 +1,9 @@
+# Homeward Zugänge: Gäste-Code für UniFi Access. Je Wohnung im eigenen Home Assistant.
+# Schlüssel in der UniFi-Konsole erzeugen (Access > Einstellungen > API) und in secrets.yaml eintragen.
+homeward:
+  access:
+    host: PLATZHALTER_UNIFI_ADRESSE        # z. B. 192.168.1.1
+    token: !secret unifi_access_token
+    owner: Wohnung 1
+    doors: [Gartentor, Balkontür]          # nur diese Türen darf diese Wohnung vergeben
+    max_hours: 24
